@@ -226,7 +226,8 @@ dt { font-weight: 600; }
 .index { max-width: 760px; margin: auto; padding: 48px 20px; position: relative; }
 .index .github { position: absolute; top: 60px; right: 20px; }
 .index h1 { padding-right: 36px; font-size: 40px; margin-bottom: 10px; }
-.index h2 { margin-top: 32px; }
+.index h2 { margin-top: 40px; font-size: 24px; }
+.index h3 { margin: 16px 0 4px; font-size: 15px; font-weight: 600; color: var(--mute); }
 .index ul { list-style: none; font-size: 18px; }
 .index .credit { margin-top: 48px; }
 
