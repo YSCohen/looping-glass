@@ -29,6 +29,8 @@ button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-col
 header { display: flex; align-items: center; gap: 8px 18px; padding: 8px 20px; flex-wrap: wrap; }
 header .home { font: 700 15px var(--mono); }
 header .source { margin-left: auto; font-size: 14px; }
+.github { flex: none; width: 20px; height: 20px; background: var(--mute); mask: url(github.svg) center / contain no-repeat; }
+.github:hover, .github:focus-visible { background: var(--ink); }
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); background: var(--stage); }
 main > section { display: flex; flex-direction: column; min-height: 0; padding: 10px 20px; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-bottom: 8px; }
@@ -221,8 +223,9 @@ dt { font-weight: 600; }
 .below li { margin-bottom: 6px; }
 
 /* Home page */
-.index { max-width: 760px; margin: auto; padding: 48px 20px; }
-.index h1 { font-size: 40px; margin-bottom: 10px; }
+.index { max-width: 760px; margin: auto; padding: 48px 20px; position: relative; }
+.index .github { position: absolute; top: 60px; right: 20px; }
+.index h1 { padding-right: 36px; font-size: 40px; margin-bottom: 10px; }
 .index h2 { margin-top: 32px; }
 .index ul { list-style: none; font-size: 18px; }
 .index .credit { margin-top: 48px; }
@@ -239,6 +242,8 @@ dt { font-weight: 600; }
   .play { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); z-index: 3; }
   #msg { font-size: 15px; min-height: 4.05em; }
   header .source { margin-left: 0; }
+  header { position: relative; padding-right: 52px; }
+  header .github { position: absolute; top: 12px; right: 20px; }
   .controls button { padding: 0 10px; }
   .controls label { font-size: 0; margin: 0; }
   #play { min-width: 64px; }

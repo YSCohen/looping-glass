@@ -21,6 +21,7 @@ export function mount(alg) {
     <label>Demo <select id="demo">${alg.demos.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join('')}<option value="own" hidden>Your input</option></select></label>
     ${options.map(o => `<label>${esc(o.label)} <select data-o="${o.key}"></select></label>`).join('')}
     ${alg.source ? '<a class="source" target="_blank" rel="noopener"></a>' : '<span class="source">Not from algs4</span>'}
+    <a class="github" href="https://github.com/YSCohen/looping-glass" target="_blank" rel="noopener" title="Source on GitHub" aria-label="Source on GitHub"></a>
   </header>
   <main>
     <section class="visual" aria-label="Visualization">
@@ -62,7 +63,7 @@ export function mount(alg) {
     <dl>${alg.notes.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${rich(v)}</dd>`).join('')}</dl>
     <ul>${alg.notes.watch.map(w => `<li>${rich(w)}</li>`).join('')}</ul>
   </section>
-  <p class="credit">${alg.source ? '' : 'This algorithm is not on the algs4 site. The code on this page was written for it, in the same style. Other pages use '}Java code from <a href="${alg.section ?? 'https://algs4.cs.princeton.edu/'}">algs4.cs.princeton.edu</a> by Robert Sedgewick and Kevin Wayne, used under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>.${alg.source ? ' Unused methods and long comments are left out.' : ''}</p>
+  <p class="credit">${alg.source ? '' : 'This algorithm is not on the algs4 site. The code on this page was written for it, in the same style. Other pages use '}Java code from <a href="${alg.section ?? 'https://algs4.cs.princeton.edu/'}">algs4.cs.princeton.edu</a> by Robert Sedgewick and Kevin Wayne, used under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>.${alg.source ? ' Unused methods and long comments are left out.' : ''} <a href="https://github.com/YSCohen/looping-glass">Source on GitHub</a>.</p>
 </div>`;
 
   const $ = id => document.getElementById(id);
