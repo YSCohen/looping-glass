@@ -1,0 +1,220 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { record, visible, listing, choices, pick } from '../docs/js/trace.js';
+import heapsort from '../docs/js/algorithms/heapsort.js';
+import selection from '../docs/js/algorithms/selection.js';
+import insertion from '../docs/js/algorithms/insertion.js';
+import shellsort from '../docs/js/algorithms/shellsort.js';
+import mergesort from '../docs/js/algorithms/mergesort.js';
+import quicksort from '../docs/js/algorithms/quicksort.js';
+import quick3way from '../docs/js/algorithms/quick3way.js';
+import quickselect from '../docs/js/algorithms/quickselect.js';
+import quickFind from '../docs/js/algorithms/quick-find.js';
+import quickUnion from '../docs/js/algorithms/quick-union.js';
+import countingSort from '../docs/js/algorithms/counting-sort.js';
+import bucketSort from '../docs/js/algorithms/bucket-sort.js';
+import radixSort from '../docs/js/algorithms/radix-sort.js';
+import lsd from '../docs/js/algorithms/lsd.js';
+import msd from '../docs/js/algorithms/msd.js';
+import indexMinPQ from '../docs/js/algorithms/index-min-pq.js';
+import linearProbing from '../docs/js/algorithms/linear-probing.js';
+import weightedQuickUnion from '../docs/js/algorithms/weighted-quick-union.js';
+import quick3string from '../docs/js/algorithms/quick3string.js';
+import dfs from '../docs/js/algorithms/dfs.js';
+import bfs from '../docs/js/algorithms/bfs.js';
+import connectedComponents from '../docs/js/algorithms/connected-components.js';
+import directedCycle from '../docs/js/algorithms/directed-cycle.js';
+import topological from '../docs/js/algorithms/topological.js';
+import kruskal from '../docs/js/algorithms/kruskal.js';
+import lazyPrim from '../docs/js/algorithms/lazy-prim.js';
+import prim from '../docs/js/algorithms/prim.js';
+import acyclicSP from '../docs/js/algorithms/acyclic-sp.js';
+import dijkstra from '../docs/js/algorithms/dijkstra.js';
+
+const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const int = n => Math.floor(Math.random() * n);
+const words = (n, len = 1) => Array.from({ length: n }, () => Array.from({ length: 1 + int(len) }, () => String.fromCharCode(65 + int(6))).join('')).join(' ');
+
+const numbers = (n, below) => Array.from({ length: n }, () => int(below)).join(' ');
+const sorted = (input, state) => assert.deepEqual(state.a.map(x => x.k), [...input].sort(compare));
+
+const stable = ({ a }) => a.forEach((x, i) => assert.ok(!i || a[i - 1].k !== x.k || a[i - 1].id < x.id, 'equal keys changed order'));
+
+// Elements end up with the same root exactly when a flood fill connects them.
+function connected({ n, pairs }, { parent }) {
+  const label = Array.from({ length: n }, (_, i) => i);
+  for (const [p, q] of pairs) { const from = label[p], to = label[q]; label.forEach((x, i) => { if (x === from) label[i] = to; }); }
+  const root = i => parent[i] === i ? i : root(parent[i]);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) assert.equal(root(i) === root(j), label[i] === label[j]);
+}
+
+// Replays the operations on a plain Map.
+function queued({ ops }, { out, a, n }) {
+  const on = new Map(), taken = [...out];
+  for (const { op, i, key } of ops) {
+    if (op !== 'delMin') { if (op === 'delete') on.delete(i); else on.set(i, key); continue; }
+    const x = taken.shift();
+    assert.equal(x.key, [...on.values()].sort(compare)[0]);
+    assert.equal(x.key, on.get(x.i));
+    on.delete(x.i);
+  }
+  assert.equal(n, on.size);
+  a.forEach((x, k) => { assert.equal(x.k, on.get(x.id)); if (k) assert.ok(compare(a[(k + 1 >> 1) - 1].k, x.k) <= 0, 'heap order'); });
+}
+function randomQueue() {
+  const on = new Set(), lines = [], letter = () => String.fromCharCode(65 + int(8));
+  for (let q = 0; q < 1 + int(30); q++) {
+    const i = int(15);
+    if (!on.has(i)) { on.add(i); lines.push(`insert ${i} ${letter()}`); }
+    else if (int(2)) lines.push(`changeKey ${i} ${letter()}`);
+    else { on.delete(i); lines.push(`delete ${i}`); }
+  }
+  for (let q = int(on.size + 1); q > 0; q--) lines.push('delMin');
+  return lines.join('\n');
+}
+function hashed(ops, { a, vals, m, n, result }, { fixed }) {
+  const map = new Map(), got = [];
+  for (const { op, key, val } of ops) if (op === 'put') map.set(key, val); else if (op === 'get') got.push(map.get(key) ?? null); else map.delete(key);
+  assert.deepEqual(result, got);
+  assert.equal(n, map.size);
+  assert.deepEqual(a.flatMap(x => x ? [x.k] : []).sort(), [...map.keys()].sort());
+  a.forEach((x, i) => { if (x) assert.equal(vals.a[i].k, map.get(x.k)); });
+  assert.ok(fixed ? m === 16 : 2 * n <= m);
+}
+const randomTable = () => Array.from({ length: 1 + int(40) }, () => { const k = String.fromCharCode(65 + int(15)); return [`put ${k} ${int(100)}`, `get ${k}`, `delete ${k}`][Math.max(0, int(4) - 1)]; }).join('\n');
+
+function shortest({ V, E }, { dist }, { s }) { // Bellman-Ford
+  const d = Array(V).fill(Infinity);
+  d[s] = 0;
+  for (let i = 0; i < V; i++) for (const { v, w, weight } of E) d[w] = Math.min(d[w], d[v] + weight);
+  d.forEach((x, v) => assert.ok(x === dist[v] || Math.abs(x - dist[v]) < 1e-9, `distTo[${v}] is ${dist[v]}, not ${x}`));
+}
+
+// Fewest edges from s to each vertex.
+function hops({ V, E }, s, directed) {
+  const d = Array(V).fill(Infinity);
+  d[s] = 0;
+  for (let i = 0; i < V; i++) for (const { v, w } of E) { d[w] = Math.min(d[w], d[v] + 1); if (!directed) d[v] = Math.min(d[v], d[w] + 1); }
+  return d;
+}
+// The total has to match the best forest found by trying edges in order of weight.
+function spanning({ V, E }, { mst, weight }) {
+  const forest = edges => {
+    const set = Array.from({ length: V }, (_, v) => v), used = [];
+    for (const e of edges) if (set[e.v] !== set[e.w]) { const from = set[e.v], to = set[e.w]; set.forEach((x, i) => { if (x === from) set[i] = to; }); used.push(e); }
+    return used;
+  };
+  const best = forest([...E].sort((a, b) => a.weight - b.weight));
+  assert.equal(mst.length, best.length);
+  assert.equal(forest(mst.map(i => E[i])).length, mst.length, 'has a cycle');
+  assert.ok(Math.abs(weight - best.reduce((s, e) => s + e.weight, 0)) < 1e-9);
+}
+const cyclic = g => g.E.some(e => hops(g, e.w, true)[e.v] < Infinity);
+function plainGraph(both = true, weighted = false) {
+  const V = 2 + int(8), seen = new Set(), lines = [];
+  for (let i = 0; i < 1 + int(12); i++) {
+    const v = int(V), w = (v + 1 + int(V - 1)) % V;
+    if (!seen.has(v + ' ' + w) && (both || !seen.has(w + ' ' + v))) lines.push(`${v} ${w}${weighted ? ' ' + (int(20) - 5) : ''}`);
+    seen.add(v + ' ' + w);
+  }
+  return [V, lines.length, ...lines].join('\n');
+}
+const badGraphs = ['', '5', '0 1 2', '0 x', '0 0', '0 1\n0 1', '2\n1\n0 5', '0 40'];
+
+function randomGraph() {
+  const V = 2 + int(8), seen = new Set(), lines = [];
+  for (let i = 0; i < 1 + int(20); i++) {
+    const v = int(V), w = (v + 1 + int(V - 1)) % V;
+    if (!seen.has(v + '>' + w)) lines.push(`${v} ${w} ${int(20)}`);
+    seen.add(v + '>' + w);
+  }
+  return [V, lines.length, ...lines].join('\n');
+}
+const randomUnions = () => { const n = 2 + int(15); return [n, ...Array.from({ length: 1 + int(20) }, () => `${int(n)} ${int(n)}`)].join('\n'); };
+
+const all = [
+  { alg: heapsort, check: sorted, random: () => words(2 + int(19)), bad: ['', 'A', 'toolong B', words(21)] },
+  ...[selection, insertion, shellsort, mergesort, quicksort, quick3way].map(alg => ({ alg, check: sorted, random: () => words(2 + int(15)), bad: ['', 'A', words(21)] })),
+  { alg: quickselect, check: (input, state, { k }) => assert.equal(state.answer, [...input].sort(compare)[k]), random: () => words(2 + int(15)), bad: ['', 'A', words(17)] },
+  ...[quickFind, quickUnion, weightedQuickUnion].map(alg => ({ alg, check: connected, random: randomUnions, bad: ['', '10', '10 1', '10 1 x', '4 1 4', '99 1 2', '1 0 0'] })),
+  { alg: countingSort, check: ({ keys }, state, { records }) => { sorted(keys, state); if (records) stable(state); }, random: () => numbers(2 + int(19), 12), bad: ['', '1', '1 a', '12 1', 'a z', numbers(21, 5)] },
+  { alg: bucketSort, check: ({ keys }, state) => { sorted(keys, state); stable(state); }, random: () => { const k = 1 + int(200); return k + ' ' + numbers(2 + int(15), k); }, bad: ['', '10', '10 1', '10 1 10', '10 1 x', '20000 1 2'] },
+  { alg: radixSort, check: (keys, state) => { sorted(keys, state); stable(state); }, random: () => numbers(2 + int(13), 10 ** (1 + int(5))), bad: ['', '1', '1 x', '1 1000000', '1 -2'] },
+  { alg: lsd, check: (words, state) => { sorted(words, state); stable(state); }, random: () => { const w = 1 + int(4); return Array.from({ length: 2 + int(15) }, () => Array.from({ length: w }, () => 'abc'[int(3)]).join('')).join(' '); }, bad: ['', 'a', 'ab abc', 'toolonggg toolonggg', 'é è'] },
+  { alg: msd, check: (words, state) => { sorted(words, state); stable(state); }, random: () => words(2 + int(15), 4), bad: ['', 'A', 'waytoolongforthis B', words(17)] },
+  { alg: indexMinPQ, check: queued, random: randomQueue, bad: ['', 'push 1 2', 'insert 1', 'insert 15 A', 'delMin', 'insert 1 A\ninsert 1 B', 'delete 2', 'insert 0 toolong'] },
+  { alg: linearProbing, check: hashed, random: randomTable, bad: ['', 'add A 1', 'put A', 'get', 'put toolong 1'] },
+  { alg: quick3string, check: sorted, random: () => words(2 + int(19), 4), bad: ['', 'A', 'waytoolongforthis B', words(21)] },
+  { alg: dfs, check: (g, s, o) => assert.deepEqual(new Set(s.marked), new Set(hops(g, o.s, o.directed).flatMap((d, v) => d < Infinity ? [v] : []))), random: () => plainGraph(), bad: badGraphs },
+  { alg: bfs, check: (g, s, o) => assert.deepEqual(s.dist, hops(g, o.s, false)), random: () => plainGraph(false), bad: [...badGraphs, '0 1\n1 0'] },
+  { alg: connectedComponents, check: (g, { id }) => id.forEach((c, v) => hops(g, v, false).forEach((d, w) => assert.equal(d < Infinity, id[w] === c))), random: () => plainGraph(false), bad: badGraphs },
+  { alg: directedCycle, check: (g, { cycle }) => {
+    assert.equal(!!cycle, cyclic(g));
+    if (!cycle) return;
+    assert.equal(cycle[0], cycle.at(-1));
+    for (let i = 1; i < cycle.length; i++) assert.ok(g.E.some(e => e.v === cycle[i - 1] && e.w === cycle[i]));
+  }, random: () => plainGraph(), bad: badGraphs },
+  { alg: topological, check: (g, { order }) => {
+    assert.equal(!order, cyclic(g));
+    if (order) { assert.equal(new Set(order).size, g.V); for (const e of g.E) assert.ok(order.indexOf(e.v) < order.indexOf(e.w)); }
+  }, random: () => plainGraph(), bad: badGraphs },
+  ...[kruskal, lazyPrim, prim].map(alg => ({ alg, check: spanning, random: () => plainGraph(false, true), bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n1 0 2', '2\n1\n0 5 1', '0 40 1'] })),
+  { alg: acyclicSP, check: (g, s, o) => { if (cyclic(g)) assert.equal(s.phase, 'Error'); else shortest(g, s, o); }, random: () => plainGraph(true, true), bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1'] },
+  { alg: dijkstra, check: shortest, random: randomGraph, bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1', '0 1 1\n1 0 -2'] },
+];
+
+const subsets = xs => xs.reduce((r, x) => r.concat(r.map(s => [...s, x])), [[]]);
+const blocks = src => src.split(/\n\s*\n/).map(b => b.split('\n').map(l => l.trimEnd()).filter(Boolean)).filter(b => b.length);
+const settings = (alg, input) => (alg.options ?? []).reduce((r, o) => r.flatMap(x => choices(o, input).map(([v]) => ({ ...x, [o.key]: v }))), [{}]);
+const tags = src => new Set(listing(src).map(l => l.tag).filter(Boolean));
+
+for (const { alg, check, random, bad } of all) {
+  const texts = alg.demos.map(d => [d.name, pick(d.text)]);
+  const every = settings(alg, alg.parse(texts[0][1]));
+
+  test(`${alg.title}: Java matches the original`, { skip: !alg.file && 'not from algs4' }, () => {
+    for (const opts of every) {
+      const files = [pick(alg.file, opts)].flat(), file = files[0];
+      assert.ok(pick(alg.source, opts).endsWith(file + '.html'));
+      const original = '\n' + files.map(f => readFileSync(new URL(`../reference/algs4/${f}`, import.meta.url), 'utf8')).join('\n').replace(/\r/g, '').replace(/[ \t]+$/gm, '');
+      for (const b of blocks(listing(pick(alg.java, opts)).map(l => l.text).join('\n')).filter(b => !/^\/\/ \w+\.java$/.test(b)))
+        assert.ok(original.includes('\n' + b.map(l => '    ' + l).join('\n') + '\n'), `not in ${file}:\n${b.join('\n')}`);
+    }
+  });
+
+  // Pseudocode may leave out sanity checks, so it can have fewer tags.
+  test(`${alg.title}: Java, pseudocode and help share the same tags`, () => {
+    for (const opts of every) {
+      const java = tags(pick(alg.java, opts));
+      for (const x of tags(pick(alg.pseudo, opts))) assert.ok(java.has(x), `${x} is only in the pseudocode`);
+      assert.deepEqual(new Set(Object.keys(pick(alg.help, opts))), java);
+    }
+  });
+
+  for (let i = 0; i < 100; i++) texts.push(['random', random()]);
+
+  test(`${alg.title}: runs are correct at every depth`, () => {
+    for (const [name, text] of texts) {
+      const input = alg.parse(text);
+      for (const opts of settings(alg, input)) {
+        const java = tags(pick(alg.java, opts)), pseudo = tags(pick(alg.pseudo, opts));
+        const steps = record(alg, input, opts);
+        for (const s of steps) {
+          assert.ok(java.has(s.line) && pseudo.has(s.line), `unknown tag ${s.line}`);
+          assert.ok(!/undefined|NaN|null|Infinity/.test(s.msg), s.msg);
+          assert.ok(s.stack.length, 'no running method');
+        }
+        for (const on of subsets(Object.keys(alg.helpers))) {
+          const v = visible(steps, new Set(on));
+          assert.equal(v.at(-1), steps.length - 1);
+          check(input, steps[v.at(-1)].state, opts, name);
+        }
+      }
+    }
+  });
+
+  test(`${alg.title}: bad input gives a readable error`, () => {
+    for (const b of bad) assert.throws(() => alg.parse(b), e => e.constructor === Error && e.message.length > 10, `accepted: ${b}`);
+  });
+}

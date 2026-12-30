@@ -1,0 +1,235 @@
+import { record, visible, listing, choices, pick } from './trace.js';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const rich = s => esc(s).replace(/`([^`]*)`/g, '<code>$1</code>'); // `x` marks code
+
+// Colors one line of Java. The listings have no comments that span lines.
+const JAVA = /(\/\/.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d[\w.]*|\b(?:true|false|null)\b)|\b(abstract|assert|boolean|break|case|char|class|continue|do|double|else|extends|final|float|for|if|implements|import|instanceof|int|interface|long|new|private|protected|public|return|short|static|super|switch|this|throw|throws|void|while)\b|\b(UF\b|CC\b|[A-Z]\w*[a-z]\w*)|[^\w"'\/]+|\w+|./g;
+const java = text => text.replace(JAVA, (all, comment, literal, keyword, type) => {
+  const kind = comment ? 'com' : literal ? 'lit' : keyword ? 'key' : type ? 'type' : '';
+  return kind ? `<i class="${kind}">${esc(all)}</i>` : esc(all);
+});
+
+export function mount(alg) {
+  const options = alg.options ?? [];
+  document.title = `${alg.title} · Through the Looping-Glass`;
+  document.body.innerHTML = `
+<div class="screen">
+  <header>
+    <a class="home" href="../">Looping-Glass</a>
+    <h1>${esc(alg.title)}</h1>
+    <label>Demo <select id="demo">${alg.demos.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join('')}<option value="own" hidden>Your input</option></select></label>
+    ${options.map(o => `<label>${esc(o.label)} <select data-o="${o.key}"></select></label>`).join('')}
+    ${alg.source ? '<a class="source" target="_blank" rel="noopener"></a>' : '<span class="source">Not from algs4</span>'}
+  </header>
+  <main>
+    <section class="visual" aria-label="Visualization">
+      <div class="bar">
+        <div class="seg" id="views" role="group" aria-label="View"${Object.keys(alg.views).length > 1 ? '' : ' hidden'}>${Object.keys(alg.views).map(v => `<button data-v="${v}">${v}</button>`).join('')}</div>
+        <ul class="legend">${alg.legend.map(([c, t]) => `<li><i class="${c}"></i>${esc(t)}</li>`).join('')}</ul>
+      </div>
+      <div id="stage"></div>
+    </section>
+    <section class="code" aria-label="Code">
+      <div class="bar">
+        <div class="seg" id="lang" role="group" aria-label="Code language"><button data-l="java">Java</button><button data-l="pseudo">Pseudocode</button></div>
+        <div class="follow" role="group"${Object.keys(alg.helpers).length ? '' : ' hidden'} aria-label="Methods to follow into"><span title="When off, a call runs as a single step">Follow into</span>${Object.keys(alg.helpers).map(h => `<button data-h="${h}">${h}</button>`).join('')}<button class="link" data-all="1">All</button><button class="link" data-all="">None</button></div>
+      </div>
+      <div id="code"></div>
+      <div id="vars"></div>
+    </section>
+  </main>
+  <footer class="play">
+    <p id="msg" aria-live="polite"></p>
+    <div class="controls">
+      <button id="first">Restart</button><button id="prev">Back</button><button id="play">Play</button><button id="next">Step</button>
+      <input type="range" id="pos" min="0" aria-label="Position in the run"><span id="count"></span>
+      <label>Speed <select id="speed"><option value="1600">Slow</option><option value="800" selected>Normal</option><option value="280">Fast</option></select></label>
+    </div>
+  </footer>
+</div>
+<div class="below">
+  <form id="own">
+    <h2>Your own input</h2>
+    <label for="text">${esc(alg.input.label)}</label>
+    <textarea id="text" rows="${alg.input.rows ?? 2}" spellcheck="false" autocapitalize="off"></textarea>
+    <p class="hint">${esc(alg.input.hint)}</p>
+    <button>Run this input</button>
+    <p id="error" role="alert"></p>
+  </form>
+  <section>
+    <h2>Notes</h2>
+    <dl>${alg.notes.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${rich(v)}</dd>`).join('')}</dl>
+    <ul>${alg.notes.watch.map(w => `<li>${rich(w)}</li>`).join('')}</ul>
+  </section>
+  <p class="credit">${alg.source ? '' : 'This algorithm is not on the algs4 site. The code on this page was written for it, in the same style. Other pages use '}Java code from <a href="${alg.section ?? 'https://algs4.cs.princeton.edu/'}">algs4.cs.princeton.edu</a> by Robert Sedgewick and Kevin Wayne, used under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>.${alg.source ? ' Unused methods and long comments are left out.' : ''}</p>
+</div>`;
+
+  const $ = id => document.getElementById(id);
+  const all = q => [...document.querySelectorAll(q)];
+  const followed = new Set(Object.keys(alg.helpers).filter(h => alg.helpers[h]));
+  const opts = {};
+  let input, steps = [], shown = [], at = 0, timer = 0;
+  let lang = localStorage.getItem('lang') ?? 'java', view = Object.keys(alg.views)[0], draws = [], pinned = null;
+
+  // ---- drawing ----
+  function render() {
+    const s = steps[shown[at]];
+    for (const d of draws) d(s.state);
+    $('msg').innerHTML = (s.state.phase ? `<b>${esc(s.state.phase)}</b> ` : '') + rich(s.msg);
+
+    let active = null;
+    for (const e of $('code').querySelectorAll('.line')) {
+      const on = e.dataset.tag === s.line;
+      e.classList.toggle('on', on);
+      if (on) active ??= e;
+    }
+    if (active) {
+      const box = $('code'), y = active.offsetTop, h = active.offsetHeight;
+      if (y < box.scrollTop + h || y + 2 * h > box.scrollTop + box.clientHeight) box.scrollTop = y - box.clientHeight / 3;
+    }
+
+    const f = s.stack.at(-1);
+    $('vars').innerHTML = `<p>${Object.entries(f.vars).map(([k, v]) => `<span>${esc(k)} = <b>${esc(v)}</b></span>`).join('')}</p>
+      <p class="faint"><span>${s.stack.map(x => esc(x.fn)).join(' › ')}</span>${Object.entries(s.counts).map(([k, v]) => `<span>${v} ${esc(v === 1 ? k.replace(/^(\w+)s\b/, '$1') : k)}</span>`).join('')}</p>`;
+
+    $('pos').max = shown.length - 1;
+    $('pos').value = at;
+    $('count').textContent = `${at + 1} / ${shown.length}`;
+    $('first').disabled = $('prev').disabled = at === 0;
+    $('next').disabled = at === shown.length - 1;
+    $('play').textContent = timer ? 'Pause' : 'Play';
+  }
+
+  function drawView() {
+    $('stage').className = alg.sideBySide && alg.views[view].length > 1 ? 'side' : '';
+    all('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+    $('stage').replaceChildren();
+    draws = alg.views[view].map(make => {
+      const host = document.createElement('div');
+      $('stage').append(host);
+      return make(host);
+    });
+  }
+
+  function drawCode() {
+    all('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+    pinned = null;
+    const file = pick(alg.source, opts), link = document.querySelector('.source');
+    if (file) {
+      link.href = file;
+      link.textContent = `${file.split('/').pop().replace('.html', '')} on algs4 ↗`;
+    }
+    $('code').innerHTML = listing(pick(alg[lang], opts)).map(({ text, tag }) =>
+      `<div class="line${/^\s*\/\//.test(text) ? ' comment' : ''}"${tag ? ` data-tag="${tag}" tabindex="0"` : ''}>${(lang === 'java' ? java : esc)(text) || ' '}</div>`).join('') +
+      '<div id="tip" role="tooltip" hidden></div>';
+  }
+
+  // ---- line help ----
+  function tip(line) {
+    const t = $('tip'), text = line && pick(alg.help, opts)[line.dataset.tag];
+    t.hidden = !text;
+    if (!text) return;
+    t.innerHTML = rich(text);
+    const box = $('code'), below = line.offsetTop + line.offsetHeight + 2;
+    const fits = below + t.offsetHeight < box.scrollTop + box.clientHeight;
+    t.style.top = (fits ? below : line.offsetTop - t.offsetHeight - 2) + 'px';
+  }
+  const lineOf = e => e.target.closest?.('.line[data-tag]');
+  $('code').onmouseover = e => { if (!pinned) tip(lineOf(e)); };
+  $('code').onmouseleave = () => { if (!pinned) tip(null); };
+  $('code').onclick = e => { const l = lineOf(e); pinned = l === pinned ? null : l; tip(pinned); };
+
+  // ---- moving through the run ----
+  function stop() { clearTimeout(timer); timer = 0; }
+  function go(i) { at = Math.max(0, Math.min(shown.length - 1, i)); render(); }
+  function manual(i) { stop(); go(i); }
+  function tick() {
+    timer = at < shown.length - 1 ? setTimeout(() => {
+      at++;
+      tick();
+      render();
+    }, +$('speed').value) : 0;
+  }
+  function toggle() {
+    if (timer) stop();
+    else { if (at === shown.length - 1) at = 0; tick(); }
+    render();
+  }
+
+  // Refilter the steps, staying at the same point of the run.
+  function filter() {
+    const here = shown[at] ?? 0;
+    shown = visible(steps, followed);
+    at = Math.max(0, shown.findLastIndex(i => i <= here));
+    const reachable = new Set(steps.filter(s => s.on.slice(0, -1).every(h => followed.has(h))).map(s => s.on.at(-1)));
+    all('.follow [data-h]').forEach(b => {
+      b.setAttribute('aria-pressed', followed.has(b.dataset.h));
+      b.disabled = !reachable.has(b.dataset.h);
+    });
+    render();
+  }
+
+  // `wanted` holds option values that go with this input.
+  function load(text, wanted) {
+    input = alg.parse(text); // throws a readable message
+    Object.assign(opts, wanted);
+    $('text').value = text;
+    $('error').textContent = '';
+    start();
+  }
+
+  function start() {
+    stop();
+    for (const o of options) {
+      const c = choices(o, input), box = document.querySelector(`[data-o="${o.key}"]`);
+      if (!c.some(([v]) => v === opts[o.key])) opts[o.key] = c[0][0];
+      box.innerHTML = c.map(([v, l]) => `<option${v === opts[o.key] ? ' selected' : ''}>${esc(l)}</option>`).join('');
+      box.onchange = () => { opts[o.key] = c[box.selectedIndex][0]; start(); };
+    }
+    steps = record(alg, input, opts);
+    shown = [];
+    at = 0;
+    drawCode();
+    drawView(); // new items should not fly in from the old run
+    filter();
+  }
+
+  // ---- controls ----
+  $('first').onclick = () => manual(0);
+  $('prev').onclick = () => manual(at - 1);
+  $('next').onclick = () => manual(at + 1);
+  $('play').onclick = toggle;
+  $('pos').oninput = e => manual(+e.target.value);
+  $('speed').value = localStorage.getItem('speed') ?? '800';
+  $('speed').onchange = () => { localStorage.setItem('speed', $('speed').value); if (timer) { stop(); tick(); } };
+  $('demo').onchange = e => { const d = alg.demos[e.target.value]; load(pick(d.text), d.opts); };
+  $('views').onclick = e => { const v = e.target.dataset.v; if (v) { view = v; drawView(); render(); } };
+  $('lang').onclick = e => { const l = e.target.dataset.l; if (l) { lang = l; localStorage.setItem('lang', l); drawCode(); render(); } };
+  document.querySelector('.follow').onclick = e => {
+    const { h, all: every } = e.target.dataset;
+    if (h) followed.has(h) ? followed.delete(h) : followed.add(h);
+    else if (every) Object.keys(alg.helpers).forEach(x => followed.add(x));
+    else if (every === '') followed.clear();
+    else return;
+    filter();
+  };
+  $('own').onsubmit = e => {
+    e.preventDefault();
+    try { load($('text').value); } catch (x) { $('error').textContent = x.message; return; }
+    $('demo').value = 'own';
+    scrollTo({ top: 0 });
+  };
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') { pinned = null; tip(null); }
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') manual(at + 1);
+    else if (e.key === 'ArrowLeft') manual(at - 1);
+    else if (e.key === 'Enter' && lineOf(e)) e.target.click();
+    else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); }
+  });
+
+  load(alg.demos[0].text, alg.demos[0].opts);
+  new ResizeObserver(() => { for (const d of draws) d(steps[shown[at]].state); }).observe($('stage'));
+}
