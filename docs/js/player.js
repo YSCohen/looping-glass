@@ -218,12 +218,12 @@ export function mount(alg) {
   }
   // Finish the operation that is running, drop the ones after it, and do this one.
   function act() {
-    const boxes = all('#args input'), op = $('op').value, keep = steps[shown[at]].op, playing = !!timer;
+    const boxes = all('#args input'), op = $('op').value, keep = steps[shown[at]].op;
     try { load(extend(alg, source, keep, fields()[op], op, boxes.map(b => b.value.trim()))); } catch (x) { $('refused').textContent = x.message; return; }
     boxes.forEach(b => { b.value = ''; });
     $('demo').value = 'own';
     at = shown.findIndex(i => steps[i].op > keep);
-    if (playing) tick();
+    tick();
     render();
   }
   if (alg.actions) {
