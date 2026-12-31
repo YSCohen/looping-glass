@@ -292,7 +292,7 @@ const tree = heapTreeView(), strip = stripView();
 const pq = arrayView({ name: 'pq[]', above: i => i, from: s => s.pq }), temp = arrayView({ name: 'temp', above: i => i, from: s => s.temp });
 const random = () => {
   const out = [], r = n => Math.floor(Math.random() * n);
-  for (let n = 0, i = 0; i < 16; i++) if (n > 2 && r(3) === 0) { out.push('-'); n--; } else { out.push(String.fromCharCode(65 + r(26))); n++; }
+  for (let n = 0, i = 0; i < 16; i++) if (n > 2 && (n === 15 || r(3) === 0)) { out.push('-'); n--; } else { out.push(String.fromCharCode(65 + r(26))); n++; }
   return out.join(' ');
 };
 

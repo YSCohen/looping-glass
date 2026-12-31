@@ -76,6 +76,8 @@ export function mount(alg) {
   let lang = localStorage.getItem('lang') ?? 'java', view = Object.keys(alg.views)[0], draws = [], pinned = null;
 
   // ---- drawing ----
+  // A view can also change size on its own, when another one next to it grows.
+  const resized = new ResizeObserver(() => { for (const d of draws) d(steps[shown[at]].state); });
   function render() {
     const s = steps[shown[at]];
     for (const d of draws) d(s.state);
@@ -113,6 +115,8 @@ export function mount(alg) {
       $('stage').append(host);
       return make(host);
     });
+    resized.disconnect();
+    for (const host of $('stage').children) resized.observe(host);
   }
 
   function drawCode() {
@@ -262,5 +266,4 @@ export function mount(alg) {
   });
 
   load(alg.demos[0].text, alg.demos[0].opts);
-  new ResizeObserver(() => { for (const d of draws) d(steps[shown[at]].state); }).observe($('stage'));
 }

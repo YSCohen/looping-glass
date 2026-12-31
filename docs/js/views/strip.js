@@ -3,6 +3,8 @@
 export const stripView = () => host => {
   host.classList.add('v-strip');
   return ({ strips }) => {
+    host.hidden = !strips; // a version without a queue or a stack
+    if (!strips) return;
     host.replaceChildren(...strips.map(({ name, items, lines = 1 }) => {
       const row = document.createElement('p'), head = document.createElement('b'), list = document.createElement('span');
       head.textContent = name;

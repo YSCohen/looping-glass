@@ -117,7 +117,8 @@ test('the spanning tree algorithms take the edges of tinyEWG in the textbook ord
 
 test('acyclic shortest paths match tinyEWDAG and known answers', () => {
   assert.deepEqual(go(acyclicSP, 'Distances that keep improving', { s: 0 }).at(-1).state.dist, [0, 3, 7, 9, 12, 14]);
-  assert.deepEqual(go(acyclicSP, 'Longest paths (all weights negated)', { s: 0 }).at(-1).state.dist, [0, -3, -9, -15, -18, -24]);
+  assert.deepEqual(go(acyclicSP, 'Longest paths', { long: true, s: 0 }).at(-1).state.dist, [0, 3, 9, 15, 18, 24]);
+  assert.deepEqual(go(acyclicSP, 'Longest paths, by negating the weights', { s: 0 }).at(-1).state.dist, [0, -3, -9, -15, -18, -24]);
   assert.deepEqual(go(acyclicSP, 'Textbook (tinyEWDAG)', { s: 5 }).at(-1).state.under, ['0.73', '0.32', '0.62', '0.61', '0.35', '0.00', '1.13', '0.28']);
 });
 

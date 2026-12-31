@@ -14,6 +14,11 @@ export function explorer(graph) {
       adj[v].forEach((i, k) => { at[v] = k; body(x.other(i, v), i); x.seen.add(i); });
       at[v] = adj[v].length;
     },
+    // Goes one entry further in the list of v, and returns that edge. The last call gives undefined.
+    next(v) {
+      if (at[v] >= 0) x.seen.add(adj[v][at[v]]);
+      return adj[v][++at[v]];
+    },
     state: ({ cmp = [], e = null } = {}) => ({
       graph,
       cls: at.map((_, v) => v === x.cur ? 'ex' : cmp.includes(v) ? 'cmp' : x.done.has(v) ? 'done' : x.marked.has(v) ? '' : 'dim'),

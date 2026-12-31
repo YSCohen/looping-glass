@@ -36,6 +36,37 @@ private void relax(DirectedEdge e) { //@relax
     }
 }
 `;
+const longJava = `
+public AcyclicLP(EdgeWeightedDigraph digraph, int s) { //@sp
+    distTo = new double[digraph.V()]; //@sp.dist
+    edgeTo = new DirectedEdge[digraph.V()]; //@sp.edge
+
+    validateEdgeWeights(digraph); //@sp.weights
+    validateVertex(s); //@sp.vertex
+
+    for (int v = 0; v < digraph.V(); v++) //@sp.each
+        distTo[v] = Double.NEGATIVE_INFINITY; //@sp.inf
+    distTo[s] = 0.0; //@sp.zero
+
+    // relax vertices in topological order
+    TopologicalX topological = new TopologicalX(digraph); //@sp.top
+    if (!topological.hasOrder()) //@sp.if
+        throw new IllegalArgumentException("Digraph is not acyclic."); //@sp.throw
+    for (int v : topological.order()) { //@sp.for
+        for (DirectedEdge e : digraph.adj(v)) //@sp.adj
+            relax(e); //@sp.relax
+    }
+} //@sp.end
+
+// relax edge e, but update if you find a *longer* path
+private void relax(DirectedEdge e) { //@relax
+    int v = e.from(), w = e.to(); //@relax.vw
+    if (distTo[w] < distTo[v] + e.weight()) { //@relax.if
+        distTo[w] = distTo[v] + e.weight(); //@relax.dist
+        edgeTo[w] = e; //@relax.edge
+    }
+}
+`;
 const pseudo = `
 AcyclicSP(digraph, s): //@sp
     distTo ← new array of V //@sp.dist
@@ -84,22 +115,33 @@ const help = {
   'relax.edge': 'Record that the best path to w now arrives along e.',
 };
 
-function run(graph, t, { s }) {
-  const { V, E } = graph, x = explorer(graph), fmt = formatter(E), dist = Array(V).fill(Infinity), edgeTo = Array(V).fill(null);
+const longPseudo = pseudo.replace('AcyclicSP', 'AcyclicLP').replace('distTo[v] ← ∞', 'distTo[v] ← -∞').replace('distTo[w] > ', 'distTo[w] < ');
+const longHelp = {
+  ...help,
+  'sp': 'Finds a longest path from s to every other vertex it can reach, in a digraph with no cycles.',
+  'sp.dist': 'distTo[v] is the length of the longest path from s to v found so far.',
+  'sp.inf': 'Minus infinity means that no path has been found yet.',
+  'sp.relax': 'See whether going through v gives a longer path to the other end of the edge.',
+  'relax.dist': 'The path through v is longer, so record its length.',
+};
+
+function run(graph, t, { s, long }) {
+  const none = long ? -Infinity : Infinity, best = long ? 'longest' : 'shortest', more = long ? 'longer' : 'shorter';
+  const { V, E } = graph, x = explorer(graph), fmt = formatter(E), dist = Array(V).fill(none), edgeTo = Array(V).fill(null);
   let phase = '', now = null, line = null;
   const D = v => '`' + fmt(dist[v]) + '`';
   t.snapshot = (m = {}) => {
     const st = x.state({ ...m, e: now }), tree = new Set(edgeTo);
     return {
       ...st, fmt, phase, line, dist: [...dist], under: dist.map(fmt),
-      cls: st.cls.map((c, v) => c === 'dim' && dist[v] < Infinity ? '' : c),
+      cls: st.cls.map((c, v) => c === 'dim' && dist[v] !== none ? '' : c),
       ecls: st.ecls.map((c, i) => c === 'hot' ? c : tree.has(i) ? 'tree' : c),
       strips: [{ name: 'order', items: (line ?? []).map(v => ({ label: v, cls: v === x.cur ? 'ex' : x.done.has(v) ? 'done' : '' })) }],
       table: { cols: [...dist.keys()], rows: [row('distTo[]', dist.map(fmt), m.dc), row('edgeTo[]', edgeTo.map(i => i === null ? '' : x.edge(i)), m.ec)] },
     };
   };
-  t.stack.push({ fn: 'AcyclicSP', vars: { s } });
-  t.step('sp.inf', 'Every distance starts at infinity, because no paths are known yet.');
+  t.stack.push({ fn: long ? 'AcyclicLP' : 'AcyclicSP', vars: { s } });
+  t.step('sp.inf', `Every distance starts at ${long ? 'minus ' : ''}infinity, because no paths are known yet.`);
   dist[s] = 0;
   t.step('sp.zero', `The source is ${s}, at distance 0 from itself.`, { cmp: [s], dc: [s] });
   const order = queueOrder(graph);
@@ -115,7 +157,7 @@ function run(graph, t, { s }) {
     phase = `Vertex ${v}`;
     t.set({ v });
     const out = x.adj[v].length;
-    t.step('sp.for', dist[v] === Infinity ? `Next is ${v}, which cannot be reached from ${s}.${out ? ' Relaxing its edges will change nothing.' : ''}`
+    t.step('sp.for', dist[v] === none ? `Next is ${v}, which cannot be reached from ${s}.${out ? ' Relaxing its edges will change nothing.' : ''}`
       : `Next is ${v}. Every edge into it has been relaxed, so its distance, ${D(v)}, is final.${out ? '' : ' It has no edges out.'}`);
     x.scan(v, (w, i) => {
       const c = E[i].weight, old = dist[w], sum = dist[v] + c, name = x.edge(i);
@@ -127,18 +169,18 @@ function run(graph, t, { s }) {
         const calc = `\`${fmt(dist[v])} ${c < 0 ? '−' : '+'} ${fmt(Math.abs(c))} = ${fmt(sum)}\``, m = { cmp: [w] };
         t.count('edges relaxed');
         t.set({ v, w });
-        if (!(old > sum)) {
-          const msg = dist[v] === Infinity ? `${v} cannot be reached, so this edge does not help.` : `Through ${v}, the distance to ${w} would be ${calc}. That is not shorter than ${D(w)}, so nothing changes.`;
+        if (!(long ? old < sum : old > sum)) {
+          const msg = dist[v] === none ? `${v} cannot be reached, so this edge does not help.` : `Through ${v}, the distance to ${w} would be ${calc}. That is not ${more} than ${D(w)}, so nothing changes.`;
           t.step('relax.if', msg, m);
           return [msg, false];
         }
-        t.step('relax.if', `Through ${v}, the distance to ${w} is ${calc}, which is shorter than ${D(w)}.`, m);
+        t.step('relax.if', `Through ${v}, the distance to ${w} is ${calc}, which is ${more} than ${D(w)}.`, m);
         dist[w] = sum;
-        t.step('relax.dist', `Record the shorter distance, ${D(w)}.`, { ...m, dc: [w] });
+        t.step('relax.dist', `Record the ${more} distance, ${D(w)}.`, { ...m, dc: [w] });
         const before = edgeTo[w];
         edgeTo[w] = i;
         t.step('relax.edge', `The best path to ${w} now ends with ${name}${before === null ? '' : `, instead of ${x.edge(before)}`}.`, { ...m, ec: [w] });
-        return [`${calc} is shorter than \`${fmt(old)}\`. The best path to ${w} now goes through ${v}.`, true];
+        return [`${calc} is ${more} than \`${fmt(old)}\`. The best path to ${w} now goes through ${v}.`, true];
       });
     });
     now = null;
@@ -147,8 +189,8 @@ function run(graph, t, { s }) {
   x.cur = null;
   phase = 'Finished';
   t.set({ v: undefined });
-  const lost = dist.filter(d => d === Infinity).length;
-  t.step('sp.end', `Every edge was relaxed once. The thick edges are the shortest-paths tree from ${s}.${lost ? ` ${lost === 1 ? '1 vertex' : `${lost} vertices`} can't be reached.` : ''}`);
+  const lost = dist.filter(d => d === none).length;
+  t.step('sp.end', `Every edge was relaxed once. The thick edges are the ${best}-paths tree from ${s}.${lost ? ` ${lost === 1 ? '1 vertex' : `${lost} vertices`} can't be reached.` : ''}`);
 }
 
 const spots = [[0, .5], [.22, 0], [.4, 1], [.6, 0], [.8, 1], [1, .5]];
@@ -157,21 +199,22 @@ const negated = improving.split('\n').map((l, i) => i < 2 ? l : l.replace(/ (\S+
 const graph = graphView(), asDrawn = graphView({ mayLineUp: false }), strip = stripView(), table = tableView();
 export default {
   title: 'Acyclic shortest paths',
-  source: 'https://algs4.cs.princeton.edu/44sp/AcyclicSP.java.html',
+  source: o => `https://algs4.cs.princeton.edu/44sp/${o.long ? 'AcyclicLP' : 'AcyclicSP'}.java.html`,
   section: 'https://algs4.cs.princeton.edu/44sp/',
-  file: '44sp/AcyclicSP.java',
-  java, pseudo, help, run,
+  file: o => o.long ? '44sp/AcyclicLP.java' : '44sp/AcyclicSP.java',
+  java: o => o.long ? longJava : java, pseudo: o => o.long ? longPseudo : pseudo, help: o => o.long ? longHelp : help, run,
   parse: text => parseGraph(text),
-  options: [{ key: 's', label: 'Source', choices: sources }],
+  options: [{ key: 'long', label: 'Find', choices: [[false, 'Shortest paths'], [true, 'Longest paths']] }, { key: 's', label: 'Source', choices: sources }],
   helpers: { relax: true },
   views: { 'Lined up': [graph, strip, table], 'As drawn': [asDrawn, strip, table], Arrays: [strip, table] },
   legend: [['dim', 'not reached'], ['', 'reached'], ['ex', 'current'], ['cmp', 'being looked at'], ['done', 'finished']],
   input: { label: 'Edges: from, to, weight', hint: 'One edge per line. Up to 13 vertices, numbered from 0, and 30 edges. The two counts at the top, as in the algs4 data files, are optional.', rows: 8 },
   demos: [
-    { name: 'Textbook (tinyEWDAG)', text: tinyEWDAG, opts: { s: 5 } },
+    { name: 'Textbook (tinyEWDAG)', text: tinyEWDAG, opts: { long: false, s: 5 } },
     { name: 'Distances that keep improving', text: improving, opts: { s: 0 } },
     { name: "A negative edge (breaks Dijkstra's algorithm)", text: negativeEdge, opts: { s: 0 } },
-    { name: 'Longest paths (all weights negated)', text: negated, opts: { s: 0 } },
+    { name: 'Longest paths', text: improving, opts: { long: true, s: 0 } },
+    { name: 'Longest paths, by negating the weights', text: negated, opts: { long: false, s: 0 } },
     { name: 'Some vertices out of reach', text: improving, opts: { s: 2 } },
     { name: 'Has a cycle', text: '5\n5\n0 1 1\n1 2 2\n2 3 1\n3 1 1\n3 4 2', opts: { s: 0 } },
     { name: 'Random DAG', text: () => randomGraph({ V: 8, extra: 7, weighted: true, dag: true }), opts: { s: 0 } },
@@ -185,7 +228,7 @@ export default {
     watch: [
       'Nothing later in the order can point back to v. So once the loop gets to v, its distance cannot change any more.',
       'No priority queue is needed, which makes it faster than Dijkstra\'s algorithm.',
-      'To find longest paths, negate every weight and find shortest paths. That works only without cycles.',
+      'Longest paths need only the opposite comparison. Negating every weight and finding shortest paths does the same. Both work only without cycles.',
       '`TopologicalX` can give a different order from the depth-first one on the topological sort page. The distances are the same either way.',
     ],
   },

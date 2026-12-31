@@ -39,7 +39,7 @@ export const sources = g => Array.from({ length: g.V }, (_, v) => [v, String(v)]
 // Weights as text, all with the same number of decimals.
 export function formatter(E) {
   const places = Math.min(4, Math.max(...E.map(e => (String(e.weight).split('.')[1] ?? '').length)));
-  return x => x === Infinity ? '∞' : x.toFixed(places).replace('-', '−');
+  return x => x === Infinity ? '∞' : x === -Infinity ? '−∞' : x.toFixed(places).replace('-', '−');
 }
 
 // A connected random graph, as text. `dag` makes every edge go from a smaller to a larger number.
@@ -54,6 +54,13 @@ export function randomGraph({ V = 9, extra = 5, weighted = false, dag = false } 
   for (let v = 1; v < V; v++) if (int(2)) add(int(v), v); else add(v, int(v));
   for (let i = 0; i < extra; i++) add(int(V), int(V));
   return `${V}\n${lines.length}\n${lines.sort(() => Math.random() - .5).join('\n')}`;
+}
+
+// A random graph whose edges all go between the first p vertices and the other q, as text.
+export function randomBipartite(p, q, edges) {
+  const int = n => Math.floor(Math.random() * n), lines = new Set();
+  while (lines.size < Math.min(edges, p * q)) lines.add(`${int(p)} ${p + int(q)}`);
+  return `${p + q}\n${lines.size}\n${[...lines].join('\n')}`;
 }
 
 // Hand-placed drawings, found by their edges so that changing a weight keeps the drawing.

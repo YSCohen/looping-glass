@@ -41,6 +41,16 @@ import reverseList from '../docs/js/algorithms/reverse-list.js';
 import swapNodes from '../docs/js/algorithms/swap-nodes.js';
 import twoPointers from '../docs/js/algorithms/two-pointers.js';
 import sortStack from '../docs/js/algorithms/sort-stack.js';
+import bipartite from '../docs/js/algorithms/bipartite.js';
+import eulerianCycle from '../docs/js/algorithms/eulerian-cycle.js';
+import kosaraju from '../docs/js/algorithms/kosaraju.js';
+import tarjan from '../docs/js/algorithms/tarjan.js';
+import boruvka from '../docs/js/algorithms/boruvka.js';
+import bellmanFord from '../docs/js/algorithms/bellman-ford.js';
+import floydWarshall from '../docs/js/algorithms/floyd-warshall.js';
+import fordFulkerson from '../docs/js/algorithms/ford-fulkerson.js';
+import bipartiteMatching from '../docs/js/algorithms/bipartite-matching.js';
+import { randomBipartite } from '../docs/js/graphs.js';
 
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const int = n => Math.floor(Math.random() * n);
@@ -195,7 +205,74 @@ function follow({ nodes, ptr }, from = 'first') {
 }
 const items = max => () => numbers(1 + int(max), 100);
 
+const joined = ({ E }, a, b) => E.some(e => e.v === a && e.w === b || e.v === b && e.w === a);
+const reach = (g, s) => hops(g, s, true).map(d => d < Infinity);
+function strong(g, { id, count }) {
+  const from = id.map((_, v) => reach(g, v));
+  id.forEach((c, v) => id.forEach((d, w) => assert.equal(c === d, from[v][w] && from[w][v], `${v} and ${w}`)));
+  assert.equal(new Set(id).size, count);
+}
+// Shortest paths from s by trying every edge V times, or null if there is a negative cycle.
+function brute({ V, E }, s) {
+  const d = Array(V).fill(Infinity);
+  d[s] = 0;
+  for (let i = 0; i < V; i++) for (const { v, w, weight } of E) d[w] = Math.min(d[w], d[v] + weight);
+  return E.some(e => d[e.w] > d[e.v] + e.weight + 1e-9) ? null : d;
+}
+const close = (a, b) => assert.ok(a === b || Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+const euler = ({ V, E }) => { // is there an Eulerian cycle?
+  const ends = E.flatMap(e => [e.v, e.w]), d = hops({ V, E }, E[0].v, false);
+  return ends.every(v => ends.filter(w => w === v).length % 2 === 0 && d[v] < Infinity);
+};
+// The most pairs, trying every choice.
+const pairs = (E, used = new Set()) => E.reduce((best, e, i) => used.has(e.v) || used.has(e.w) ? best : Math.max(best, 1 + pairs(E.slice(i + 1), new Set([...used, e.v, e.w]))), 0);
+const badWeighted = ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1'];
+
 const all = [
+  { alg: bipartite, check: (g, { color, cycle }) => {
+    if (!cycle) { for (const e of g.E) assert.notEqual(color[e.v], color[e.w]); return; }
+    assert.equal(cycle[0], cycle.at(-1));
+    assert.equal(cycle.length % 2, 0);
+    assert.equal(new Set(cycle).size, cycle.length - 1);
+    for (let i = 1; i < cycle.length; i++) assert.ok(joined(g, cycle[i - 1], cycle[i]));
+  }, random: () => int(2) ? randomBipartite(5, 5, 9) : plainGraph(false), bad: badGraphs },
+  { alg: eulerianCycle, check: (g, { cycle }) => {
+    assert.equal(!!cycle, euler(g));
+    if (!cycle) return;
+    assert.equal(cycle[0], cycle.at(-1));
+    assert.equal(cycle.length, g.E.length + 1);
+    assert.equal(new Set(cycle.slice(1).map((v, i) => { assert.ok(joined(g, v, cycle[i])); return [v, cycle[i]].sort().join('-'); })).size, g.E.length);
+  }, random: () => int(2) ? pick(eulerianCycle.demos.at(-1).text) : plainGraph(false), bad: badGraphs },
+  ...[kosaraju, tarjan].map(alg => ({ alg, check: strong, random: () => plainGraph(), bad: badGraphs })),
+  { alg: boruvka, check: spanning, random: () => plainGraph(false, true), bad: [...badWeighted, '0 1 1\n1 0 2'] },
+  { alg: bellmanFord, check: (g, s, o) => {
+    const d = brute(g, o.s);
+    assert.equal(!!s.cycle, !d);
+    if (d) { d.forEach((x, v) => close(s.dist[v], x)); return; }
+    assert.ok(s.cycle.reduce((a, i) => a + g.E[i].weight, 0) < 0);
+    s.cycle.forEach((i, k) => assert.equal(g.E[i].w, g.E[s.cycle[(k + 1) % s.cycle.length]].v));
+  }, random: () => plainGraph(true, true), bad: badWeighted },
+  { alg: floydWarshall, check: (g, s) => {
+    const d = Array.from({ length: g.V }, (_, v) => brute(g, v));
+    assert.equal(s.negative, d.some(x => !x));
+    if (!s.negative) d.forEach((r, v) => r.forEach((x, w) => close(s.dist[v][w], x)));
+  }, random: () => { let g; do g = plainGraph(true, true); while (+g.split('\n')[0] > 8); return g; }, bad: [...badWeighted, '0 8 1'] },
+  { alg: fordFulkerson, check: (g, s) => {
+    const net = Array(g.V).fill(0);
+    g.E.forEach((e, i) => { assert.ok(s.flow[i] >= 0 && s.flow[i] <= e.weight); net[e.v] -= s.flow[i]; net[e.w] += s.flow[i]; });
+    net.forEach((x, v) => close(x, v === 0 ? -s.value : v === g.V - 1 ? s.value : 0));
+    let least = Infinity; // over every cut
+    for (let c = 0; c < 2 ** (g.V - 2); c++) { const inside = v => v === 0 || v < g.V - 1 && c >> (v - 1) & 1; least = Math.min(least, g.E.reduce((a, e) => a + (inside(e.v) && !inside(e.w) ? e.weight : 0), 0)); }
+    close(s.value, least);
+  }, random: () => plainGraph(true, true).replace(/-(\d+)$/gm, '$1'), bad: [...badWeighted, '0 1 -2', '0 10 1'] },
+  { alg: bipartiteMatching, check: (g, s) => {
+    if (s.phase === 'Error') { const c = record(bipartite, g).at(-1).state.cycle; assert.ok(c); return; }
+    s.mate.forEach((w, v) => { if (w >= 0) { assert.equal(s.mate[w], v); assert.ok(joined(g, v, w)); } });
+    assert.equal(s.mate.filter(w => w >= 0).length, 2 * s.size);
+    assert.equal(s.size, pairs(g.E));
+    assert.equal(s.cover.length, s.size);
+    for (const e of g.E) assert.ok(s.cover.includes(e.v) || s.cover.includes(e.w));
+  }, random: () => int(6) ? randomBipartite(2 + int(4), 2 + int(4), 1 + int(9)) : plainGraph(false), bad: badGraphs },
   { alg: linkedList, check: (input, s) => { const { l, out } = replayList(input); assert.deepEqual(follow(s.list), l); assert.deepEqual(s.results, out); }, random: () => {
     const lines = [`list ${letters(int(9), 6).join(' ')}`], [a, b] = [() => letters(1, 6), () => letters(1, 6)];
     let n = lines[0].split(' ').filter(Boolean).length - 1;
@@ -267,7 +344,7 @@ const all = [
     if (order) { assert.equal(new Set(order).size, g.V); for (const e of g.E) assert.ok(order.indexOf(e.v) < order.indexOf(e.w)); }
   }, random: () => plainGraph(), bad: badGraphs },
   ...[kruskal, lazyPrim, prim].map(alg => ({ alg, check: spanning, random: () => plainGraph(false, true), bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n1 0 2', '2\n1\n0 5 1', '0 40 1'] })),
-  { alg: acyclicSP, check: (g, s, o) => { if (cyclic(g)) assert.equal(s.phase, 'Error'); else shortest(g, s, o); }, random: () => plainGraph(true, true), bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1'] },
+  { alg: acyclicSP, check: (g, s, o) => { if (cyclic(g)) assert.equal(s.phase, 'Error'); else if (o.long) shortest({ ...g, E: g.E.map(e => ({ ...e, weight: -e.weight })) }, { dist: s.dist.map(d => -d) }, o); else shortest(g, s, o); }, random: () => plainGraph(true, true), bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1'] },
   { alg: dijkstra, check: shortest, random: randomGraph, bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1', '0 1 1\n1 0 -2'] },
 ];
 
