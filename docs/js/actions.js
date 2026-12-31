@@ -6,7 +6,7 @@ export const lineActions = ops => ({
   ops,
   split: text => {
     const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-    return { head: /^(tree|list)\b/i.test(lines[0] ?? '') ? [lines.shift()] : [], ops: lines };
+    return { head: /^(tree|list|trie)\b/i.test(lines[0] ?? '') ? [lines.shift()] : [], ops: lines };
   },
   join: '\n',
   write: (op, args) => [op, ...args].join(' '),

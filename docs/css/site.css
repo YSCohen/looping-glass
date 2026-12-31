@@ -145,7 +145,32 @@ main > section { display: flex; flex-direction: column; min-height: 0; padding: 
 #stage .tst text.idx { fill: var(--mute); font-weight: 400; text-anchor: start; }
 #stage .tst text.idx[text-anchor=middle] { text-anchor: middle; }
 
+/* Texts, automata and suffixes */
+#stage > .v-text:not(.tall) { flex: none; height: 100px; }
+#stage > .v-text.tall { flex: 1.4; }
+#stage .item.text .cell text { fill: #141414; font-weight: 700; }
+#stage .item.text .cell.dim text, #stage .item.text .name { fill: var(--ink); }
+#stage .item.text .cell.done text, #stage .item.text .cell.L text { fill: #fff; }
+#stage .item.text .cell rect { fill: var(--eq); stroke: none; }
+#stage .item.text .cell.dim rect { fill: var(--dim); }
+#stage .item.text .cell.ex rect { fill: var(--or); }
+#stage .item.text .cell.done rect { fill: var(--done); }
+#stage .item.text .cell.L rect { fill: var(--red); }
+.v-strip i.bit { min-width: 13px; padding: 2px 2px; }
+#stage > .v-suffixes { overflow: auto; font: 14px/1.2 var(--mono); }
+.v-suffixes table { border-collapse: collapse; margin: 4px auto; }
+.v-suffixes th { color: var(--mute); font-weight: 400; font-size: 13px; padding: 0 12px 2px; }
+.v-suffixes td { padding: 1.5px 12px; text-align: center; border: 1px solid var(--line); background: var(--bg); }
+.v-suffixes .left { text-align: left; }
+.v-suffixes mark { background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.v-suffixes tr.cmp td { box-shadow: inset 0 2px 0 var(--or), inset 0 -2px 0 var(--or); }
+.v-suffixes tr.ex td { background: var(--or); color: #141414; }
+
 /* Graphs and forests */
+#stage path.blue { stroke: var(--blue); stroke-width: 3; }
+#stage path.blue.hot { stroke-width: 6; stroke: var(--blue); }
+#stage polygon.red { fill: var(--red); }
+#stage polygon.red.hot { fill: var(--or); }
 #stage path.red { stroke: var(--red); stroke-width: 4; }
 #stage path.hot { stroke: var(--or); stroke-width: 4; }
 #stage path.red.hot { stroke-width: 7; stroke: var(--red); }
@@ -156,6 +181,7 @@ main > section { display: flex; flex-direction: column; min-height: 0; padding: 
 #stage .item.done .dot { fill: #fff; }
 .legend i.hot { background: var(--or); border-color: var(--or); height: 4px; border-radius: 0; }
 .legend i.dash { background: none; border: 0; border-top: 3px dashed var(--ink); height: 0; width: 18px; border-radius: 0; }
+.legend i.blue { background: var(--blue); border-color: var(--blue); height: 4px; border-radius: 0; }
 .legend i.red { background: var(--red); border-color: var(--red); height: 4px; border-radius: 0; }
 #stage path.tree { stroke: var(--ink); stroke-width: 3.5; }
 #stage path.best { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 7 5; }
@@ -186,8 +212,8 @@ main > section { display: flex; flex-direction: column; min-height: 0; padding: 
 
 /* Queues and lists */
 .v-strip { font: 14px/1.2 var(--mono); }
-.v-strip p { display: flex; gap: 10px; align-items: center; margin-bottom: 1px; }
-.v-strip b { font-size: 13px; flex: none; min-width: 74px; text-align: right; }
+.v-strip p { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 1px; }
+.v-strip b { font-size: 13px; line-height: 23px; flex: none; min-width: 74px; text-align: right; }
 .v-strip span { display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; flex: 1; }
 .v-strip i { font-style: normal; background: var(--bg); border: 1px solid var(--line); min-width: 26px; height: 23px; padding: 2px 5px; text-align: center; }
 .v-strip i.ex { background: var(--or); border-color: var(--or); color: #141414; font-weight: 700; }

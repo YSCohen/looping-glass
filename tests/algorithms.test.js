@@ -50,6 +50,16 @@ import bellmanFord from '../docs/js/algorithms/bellman-ford.js';
 import floydWarshall from '../docs/js/algorithms/floyd-warshall.js';
 import fordFulkerson from '../docs/js/algorithms/ford-fulkerson.js';
 import bipartiteMatching from '../docs/js/algorithms/bipartite-matching.js';
+import americanFlag from '../docs/js/algorithms/american-flag.js';
+import trie from '../docs/js/algorithms/trie.js';
+import tst from '../docs/js/algorithms/tst.js';
+import kmp from '../docs/js/algorithms/kmp.js';
+import boyerMoore from '../docs/js/algorithms/boyer-moore.js';
+import rabinKarp from '../docs/js/algorithms/rabin-karp.js';
+import nfa from '../docs/js/algorithms/nfa.js';
+import huffman from '../docs/js/algorithms/huffman.js';
+import lzw from '../docs/js/algorithms/lzw.js';
+import suffixArray from '../docs/js/algorithms/suffix-array.js';
 import { randomBipartite } from '../docs/js/graphs.js';
 
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
@@ -228,7 +238,72 @@ const euler = ({ V, E }) => { // is there an Eulerian cycle?
 const pairs = (E, used = new Set()) => E.reduce((best, e, i) => used.has(e.v) || used.has(e.w) ? best : Math.max(best, 1 + pairs(E.slice(i + 1), new Set([...used, e.v, e.w]))), 0);
 const badWeighted = ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1'];
 
+// Replays the operations on a plain Map, and spells out the keys of the drawn trie.
+function spelled({ start, ops }, { results, trie: { items, links } }) {
+  const map = new Map(start.map((k, i) => [k, String(i)])), got = [], ternary = items.length && items[0].label !== '';
+  const keys = p => [...map.keys()].filter(k => p(k)).sort(compare);
+  for (const { op, args: [k, v] } of ops) {
+    if (op === 'put') map.set(k, v);
+    else if (op === 'delete') map.delete(k);
+    else got.push(op === 'get' ? map.get(k) ?? 'null' : op === 'keysWithPrefix' ? keys(x => x.startsWith(k)).join(' ') || 'none' : keys(x => k.startsWith(x)).at(-1) ?? 'null');
+  }
+  assert.deepEqual(results, got);
+  const at = new Map(items.map(x => [x.id, x])), found = [];
+  const walk = (x, before) => {
+    const below = links.filter(l => l.a === x.id), word = before + x.label;
+    if (x.sub) found.push([word, x.sub]);
+    assert.ok(x.sub || below.length || items.length === 1, 'a node that nothing needs');
+    for (const l of below) walk(at.get(l.b), !ternary || at.get(l.b).col === x.col && !/red|blue/.test(l.cls) ? word : before);
+  };
+  if (items.length) walk(items.find(x => x.row === 0), '');
+  assert.deepEqual(found.sort(), [...map].sort());
+}
+const some = (n, of) => Array.from({ length: n }, () => of[int(of.length)]).join('');
+const randomTrie = remove => () => {
+  const w = () => some(1 + int(4), 'abc'), words = Array.from({ length: 8 }, w), one = () => words[int(8)];
+  return [`trie ${words.slice(0, int(6)).join(' ')}`, ...Array.from({ length: 1 + int(8) }, () => [`put ${one()} ${int(99)}`, `get ${one()}`, `keysWithPrefix ${some(1 + int(2), 'abc')}`, `longestPrefixOf ${one()}${w()}`, `${remove ? 'delete' : 'get'} ${one()}`, `put ${one()} ${int(99)}`][int(6)])].join('\n');
+};
+const badTries = ['', 'trie a b', 'add a 1', 'put a', 'get', 'get a b', 'put a 1\ntrie b', 'put waytoolong 1', 'put a 12345', 'put ñ 1', 'trie a b c d e f g h i j k\nget a', 'get a\n'.repeat(41)];
+const located = ({ txt, pat }, s) => assert.equal(s.answer, txt.includes(pat) ? txt.indexOf(pat) : txt.length);
+const badSearch = ['', 'abc', '\nabc', 'a\nb\nc', `${'a'.repeat(41)}\na`, `a\n${'a'.repeat(11)}`, 'a\nabcdefgh', 'añb\na'];
+const badText = ['', 'añb', 'a'.repeat(31), 'abcdefghijk'];
+// The fewest bits that any code of this kind needs: the sum of all the joined frequencies.
+const fewest = text => { const f = [...new Set(text)].map(c => text.split(c).length - 1); let sum = 0; while (f.length > 1) { f.sort((a, b) => a - b); const x = f.shift() + f.shift(); sum += x; f.push(x); } return sum; };
+const randomRegexp = () => {
+  const make = d => { const r = int(d ? 6 : 2), x = () => make(d - 1); return r < 2 ? 'ABC.'[int(4)] : r === 2 ? x() + x() : r === 3 ? `(${x()}|${x()})` : r === 4 ? `(${x()})*` : `${'AB'[int(2)]}*${x()}`; };
+  let re;
+  do re = make(3); while (re.length > 16);
+  return re;
+};
+
 const all = [
+  { alg: americanFlag, check: sorted, random: () => words(2 + int(15), 4), bad: ['', 'A', 'waytoolongforthis B', words(17)] },
+  { alg: trie, check: spelled, random: randomTrie(true), bad: badTries },
+  { alg: tst, check: spelled, random: randomTrie(false), bad: [...badTries, 'trie a\ndelete a'] },
+  ...[kmp, boyerMoore, rabinKarp].map(alg => ({ alg, check: located, random: () => `${some(1 + int(20), 'AB ')}\n${some(1 + int(5), 'AB ')}`, bad: badSearch })),
+  { alg: nfa, check: ({ re, txt }, s) => assert.equal(s.answer, new RegExp(`^(?:${re})$`).test(txt)), random: () => `${randomRegexp()}\n${some(int(7), 'ABC')}`,
+    bad: ['', '\nA', 'A+\nA', '(A\nA', 'A)\nA', 'A)(B\nA', '*A\nA', 'A**\nA', '(*A)\nA', 'A|*B\nA', 'A|B|C\nA', 'A\nA*', 'A\nB\nC', 'A'.repeat(17), `A\n${'A'.repeat(21)}`] },
+  { alg: huffman, check: (text, s, { mode }) => {
+    if (mode === 'expand') { assert.equal(s.output, text); return; }
+    const codes = Object.entries(s.st);
+    assert.equal(codes.length, new Set(text).size);
+    for (const [a, x] of codes) for (const [b, y] of codes) assert.ok(a === b || !y.startsWith(x), `${x} is the start of ${y}`);
+    assert.equal([...text].reduce((n, c) => n + s.st[c].length, 0), fewest(text));
+  }, random: () => some(1 + int(20), 'AAABBCDE !'.slice(int(8))), bad: badText },
+  { alg: lzw, check: (text, s, { mode }) => {
+    if (mode === 'expand') { assert.equal(s.output, text); return; }
+    const table = new Map(s.table.map(([k, c]) => [c, k])); // every codeword has to be in the table by now
+    assert.equal(s.out.at(-1), 256);
+    assert.equal(s.out.slice(0, -1).map(c => table.get(c) ?? String.fromCharCode(c)).join(''), text);
+    s.table.forEach(([, c], i) => assert.equal(c, 257 + i));
+  }, random: () => some(1 + int(30), 'AABC'.slice(int(4))), bad: badText },
+  { alg: suffixArray, check: (text, s) => {
+    assert.deepEqual(s.order.map(i => text.slice(i)), [...text].map((_, i) => text.slice(i)).sort(compare));
+    let best = 0;
+    for (let i = 0; i < text.length; i++) for (let j = i + 1; j <= text.length; j++) if (text.indexOf(text.slice(i, j), i + 1) > i) best = Math.max(best, j - i);
+    assert.equal(s.best.length, best);
+    assert.ok(!best || text.indexOf(s.best, text.indexOf(s.best) + 1) > 0);
+  }, random: () => some(1 + int(16), 'ABC'.slice(int(3))), bad: ['', 'añb', 'a'.repeat(17)] },
   { alg: bipartite, check: (g, { color, cycle }) => {
     if (!cycle) { for (const e of g.E) assert.notEqual(color[e.v], color[e.w]); return; }
     assert.equal(cycle[0], cycle.at(-1));
