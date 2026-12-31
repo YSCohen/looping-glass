@@ -18,6 +18,9 @@ import lazyPrim from '../docs/js/algorithms/lazy-prim.js';
 import prim from '../docs/js/algorithms/prim.js';
 import acyclicSP from '../docs/js/algorithms/acyclic-sp.js';
 import dijkstra from '../docs/js/algorithms/dijkstra.js';
+import heapPQ from '../docs/js/algorithms/heap-pq.js';
+import bst from '../docs/js/algorithms/bst.js';
+import redBlack from '../docs/js/algorithms/red-black.js';
 import { buildTrie } from '../docs/js/views/tst.js';
 
 const go = (alg, name, opts) => record(alg, alg.parse(pick(alg.demos.find(d => d.name === name).text)), opts);
@@ -116,4 +119,18 @@ test('acyclic shortest paths match tinyEWDAG and known answers', () => {
   assert.deepEqual(go(acyclicSP, 'Distances that keep improving', { s: 0 }).at(-1).state.dist, [0, 3, 7, 9, 12, 14]);
   assert.deepEqual(go(acyclicSP, 'Longest paths (all weights negated)', { s: 0 }).at(-1).state.dist, [0, -3, -9, -15, -18, -24]);
   assert.deepEqual(go(acyclicSP, 'Textbook (tinyEWDAG)', { s: 5 }).at(-1).state.under, ['0.73', '0.32', '0.62', '0.61', '0.35', '0.00', '1.13', '0.28']);
+});
+
+test('the priority queue gives the output in the textbook', () => {
+  assert.equal(go(heapPQ, 'Textbook', { min: false }).at(-1).state.out.join(' '), 'Q X P');
+  assert.equal(go(heapPQ, 'Textbook', { min: true }).at(-1).state.out.join(' '), 'E A E');
+});
+
+const levels = ({ tree }) => tree.items.toSorted((a, b) => a.row - b.row || a.col - b.col).map(x => x.k).join('');
+
+test('search trees for S E A R C H E X A M P L E have the shapes in the textbook', () => {
+  assert.equal(levels(go(bst, 'Textbook').at(-1).state), 'SEXARCHMLP');
+  const s = go(redBlack, 'Insert: equal keys').at(-1).state;
+  assert.equal(levels(s), 'MERCLPXAHS');
+  assert.deepEqual(s.tree.items.filter(x => x.red).map(x => x.k), ['A', 'H', 'S']);
 });

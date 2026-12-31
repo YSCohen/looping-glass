@@ -1,0 +1,48 @@
+import { canvas, el, keyed } from './svg.js';
+
+// A binary search tree. state.tree comes from drawer() in ../tree.js.
+export const binaryTreeView = () => host => {
+  const c = canvas(host, 'The binary search tree');
+  host.classList.add('v-tree');
+  return ({ tree: s }) => {
+    const [W, H] = c.size(), top = 26;
+    const cw = Math.min(56, (W - 24) / Math.max(1, s.cols)), left = (W - cw * s.cols) / 2;
+    const gap = Math.min(72, (H - top - 8) / Math.max(1, s.rows)), r = Math.max(8, Math.min(20, cw - 3, gap / 2 - 3));
+    const at = n => [left + (n.col + .5) * cw, top + r / 2 + n.row * gap];
+    const node = new Map(s.items.map(n => [n.id, n])), used = new Set(), root = s.items.find(n => n.row === 0);
+    // A link is followed by its lower end, so that it moves along with that node.
+    const links = s.links.map(l => { const key = used.has(l.b) ? `${l.a}-${l.b}` : `to${l.b}`; used.add(l.b); return { ...l, key }; });
+    if (root?.red) links.push({ key: 'stub', stub: true, cls: 'red' });
+    const names = Object.groupBy(Object.keys(s.ptr), p => s.ptr[p]);
+    keyed(c.back, [...links, ...Object.entries(names).map(([id, p]) => ({ key: 'ptr' + id, id: +id, p }))], it => el(it.p ? 'text' : 'path'), (e, it) => {
+      if (it.p) {
+        const [x, y] = at(node.get(it.id));
+        for (const [k, v] of [['class', 'ptr'], ['x', x + r + 9], ['y', y - r + 3]]) e.setAttribute(k, v);
+        e.textContent = it.p.join(',');
+        return;
+      }
+      const [x2, y2] = at(it.stub ? root : node.get(it.b)), [x1, y1] = it.stub ? [x2, y2 - r - 14] : at(node.get(it.a)), d = `M${x1} ${y1}L${x2} ${y2}`;
+      e.setAttribute('d', d);
+      e.style.d = `path("${d}")`;
+      e.setAttribute('class', it.cls);
+    });
+    keyed(c.front, s.items.map(n => ({ ...n, key: String(n.id) })), it => {
+      const g = el('g');
+      g.append(el('circle'), el('text'));
+      if (it.sub != null) g.append(el('text', { class: 'dist' }));
+      return g;
+    }, (g, it) => {
+      const [x, y] = at(it), [circle, text, small] = g.children;
+      g.setAttribute('class', 'item ' + it.cls);
+      g.style.transform = `translate(${x}px,${y}px)`;
+      circle.setAttribute('r', r);
+      text.textContent = it.k;
+      text.setAttribute('font-size', Math.min(r * (small ? .85 : .95), 2.7 * r / String(it.k).length));
+      if (!small) return;
+      text.setAttribute('y', -r * .22);
+      small.setAttribute('y', r * .5);
+      small.setAttribute('font-size', r * .6);
+      small.textContent = it.sub;
+    });
+  };
+};

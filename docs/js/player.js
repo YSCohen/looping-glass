@@ -1,4 +1,5 @@
 import { record, visible, listing, choices, pick } from './trace.js';
+import { extend } from './actions.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const rich = s => esc(s).replace(/`([^`]*)`/g, '<code>$1</code>'); // `x` marks code
@@ -19,6 +20,7 @@ export function mount(alg) {
     <a class="home" href="../">Looping-Glass</a>
     <h1>${esc(alg.title)}</h1>
     <label>Demo <select id="demo">${alg.demos.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join('')}<option value="own" hidden>Your input</option></select></label>
+    ${alg.actions ? '<form id="act" title="Finishes the current operation, then does this one"><select id="op" aria-label="Operation to do next"></select><span id="args"></span><button>Go</button><span id="refused" role="alert"></span></form>' : ''}
     ${options.map(o => `<label>${esc(o.label)} <select data-o="${o.key}"></select></label>`).join('')}
     ${alg.source ? '<a class="source" target="_blank" rel="noopener"></a>' : '<span class="source">Not from algs4</span>'}
     <a class="github" href="https://github.com/YSCohen/looping-glass" target="_blank" rel="noopener" title="Source on GitHub" aria-label="Source on GitHub"></a>
@@ -70,7 +72,7 @@ export function mount(alg) {
   const all = q => [...document.querySelectorAll(q)];
   const followed = new Set(Object.keys(alg.helpers).filter(h => alg.helpers[h]));
   const opts = {};
-  let input, steps = [], shown = [], at = 0, timer = 0;
+  let input, source = '', steps = [], shown = [], at = 0, timer = 0;
   let lang = localStorage.getItem('lang') ?? 'java', view = Object.keys(alg.views)[0], draws = [], pinned = null;
 
   // ---- drawing ----
@@ -175,8 +177,9 @@ export function mount(alg) {
   function load(text, wanted) {
     input = alg.parse(text); // throws a readable message
     Object.assign(opts, wanted);
-    $('text').value = text;
+    $('text').value = source = text;
     $('error').textContent = '';
+    if (alg.actions) $('refused').textContent = '';
     start();
   }
 
@@ -188,12 +191,39 @@ export function mount(alg) {
       box.innerHTML = c.map(([v, l]) => `<option${v === opts[o.key] ? ' selected' : ''}>${esc(l)}</option>`).join('');
       box.onchange = () => { opts[o.key] = c[box.selectedIndex][0]; start(); };
     }
+    if (alg.actions) fillActions();
     steps = record(alg, input, opts);
     shown = [];
     at = 0;
     drawCode();
     drawView(); // new items should not fly in from the old run
     filter();
+  }
+
+  // ---- the viewer's own operations ----
+  const fields = () => pick(alg.actions.ops, opts);
+  function fillActions() {
+    const names = Object.keys(fields()), i = Math.max(0, $('op').selectedIndex);
+    $('op').innerHTML = names.map(x => `<option>${x}</option>`).join('');
+    $('op').selectedIndex = i;
+    if (!$('args').children.length) fillArgs();
+  }
+  function fillArgs() {
+    $('args').innerHTML = fields()[$('op').value].map(x => `<input placeholder="${x}" aria-label="${x}" autocomplete="off" autocapitalize="off" spellcheck="false">`).join('');
+  }
+  // Finish the operation that is running, drop the ones after it, and do this one.
+  function act() {
+    const boxes = all('#args input'), op = $('op').value, keep = steps[shown[at]].op, playing = !!timer;
+    try { load(extend(alg, source, keep, fields()[op], op, boxes.map(b => b.value.trim()))); } catch (x) { $('refused').textContent = x.message; return; }
+    boxes.forEach(b => { b.value = ''; });
+    $('demo').value = 'own';
+    at = shown.findIndex(i => steps[i].op > keep);
+    if (playing) tick();
+    render();
+  }
+  if (alg.actions) {
+    $('op').onchange = () => { fillArgs(); $('refused').textContent = ''; };
+    $('act').onsubmit = e => { e.preventDefault(); act(); };
   }
 
   // ---- controls ----

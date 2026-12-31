@@ -6,7 +6,7 @@ export function columns(W, n) {
   return { cw, x0: left + (W - left - 8 - cw * n) / 2 };
 }
 
-// state: a = [{id, k, label?} or null], cls = class per slot, ptr = {name: slot}
+// state: a = [{id, k, label?} or null], cls = class per slot, ptr = {name: slot}, end = name of a pointer just past the end
 // `from` picks that out of a bigger state. Empty slots are drawn as holes.
 export const arrayView = ({ name, above, below, from = s => s }) => host => {
   const c = canvas(host, `The array ${name}`);
@@ -31,6 +31,7 @@ export const arrayView = ({ name, above, below, from = s => s }) => host => {
       const p = Object.keys(s.ptr).filter(q => s.ptr[q] === i).join(',');
       if (p) c.back.append(el('text', { class: 'ptr', x, y: y - 24 }, p));
     }
+    if (s.end) c.back.append(el('text', { class: 'ptr', x: x0 + n * cw + 6, y: y - 24 }, s.end));
     const full = s.a.flatMap((it, i) => it ? [{ ...it, i }] : []), keys = slotKeys(full);
     keyed(c.front, full.map((it, j) => ({ ...it, key: keys[j] })), () => {
       const g = el('g');

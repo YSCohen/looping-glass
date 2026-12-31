@@ -1,5 +1,6 @@
 import { arrayView } from '../views/array.js';
 import { tableView } from '../views/table.js';
+import { starts } from '../starts.js';
 
 const stable = `
 // sort a[] of keys between 0 and R-1
@@ -113,12 +114,14 @@ function run({ keys, R, letters }, t, { records }) {
     seen[k] = (seen[k] ?? 0) + 1;
     return { id, k, label: name(k) + (records ? String(seen[k]).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) : '') };
   });
-  const n = a.length, aux = Array(n).fill(null), count = Array(records ? R + 1 : R).fill(0), moved = new Set();
-  let phase = '', fin = 0;
+  const n = a.length, aux = Array(n).fill(null), count = Array(records ? R + 1 : R).fill(0), moved = new Set(), used = [...new Set(keys)].sort((x, y) => x - y);
+  let phase = '', fin = 0, placed = false;
+  // The counters of the keys in use, as pointers above aux[]. One of them can lead just past the end.
+  const next = past => placed ? starts(used.filter(r => count[r] === n === past).map(r => [name(r), count[r]]), '↓') : {};
   t.snapshot = ({ cur = [], ptr = {}, c = [], cc = [], at = [] } = {}) => ({
     a: [...a], ptr, phase, records,
     cls: a.map((_, i) => cur.includes(i) ? 'ex' : i < fin ? 'done' : moved.has(i) ? 'dim' : ''),
-    aux: records && { a: [...aux], ptr: {}, cls: aux.map((_, i) => at.includes(i) ? 'ex' : '') },
+    aux: records && { a: [...aux], ptr: next(false), end: Object.keys(next(true))[0], cls: aux.map((_, i) => at.includes(i) ? 'ex' : '') },
     table: {
       cols: count.map((_, r) => r === R ? 'end' : letters ? `${r} (${name(r)})` : r),
       rows: [{ name: 'count[]', cells: [...count], cls: count.map((_, r) => c.includes(r) ? 'ex' : cc.includes(r) ? 'cmp' : '') }],
@@ -140,6 +143,7 @@ function run({ keys, R, letters }, t, { records }) {
     for (let r = 0; r < R; r++) {
       const was = count[r + 1];
       count[r + 1] += count[r];
+      placed = r === R - 1;
       t.set({ r });
       t.step('sum', `\`count[${r + 1}]\` becomes ${was} + ${count[r]} = ${count[r + 1]}. ${r + 1 < R ? `Key ${name(r + 1)} starts at position ${count[r + 1]}.` : 'That is the total number of keys.'}`, { c: [r + 1], cc: [r] });
     }
@@ -153,6 +157,7 @@ function run({ keys, R, letters }, t, { records }) {
       moved.add(i);
     }
     moved.clear();
+    placed = false;
     for (let i = 0; i < n; i++) a[i] = aux[i];
     fin = n;
     phase = 'Copy back';
@@ -214,6 +219,7 @@ export default {
     ],
     watch: [
       'It never compares two keys, so the n log n lower bound for comparison sorts does not apply.',
+      'The pointers above `aux[]` are the counters. Each one leads to where the next copy of that key goes, and then moves on by one.',
       'The small numbers tell equal keys apart. They still go up at the end, which is what stable means.',
       'It is only a good idea when R is not much larger than n. Every possible value costs a counter, even if it never appears.',
       'This is the building block of LSD and MSD string sort.',

@@ -1,6 +1,6 @@
 import { forestView } from '../views/forest.js';
 import { tableView } from '../views/table.js';
-import { parse, text, random, input, tinyUF } from '../union-find.js';
+import { parse, text, random, input, actions, tinyUF } from '../union-find.js';
 
 const java = `
 public QuickUnionUF(int n) { //@init
@@ -137,7 +137,7 @@ export default {
   source: 'https://algs4.cs.princeton.edu/15uf/QuickUnionUF.java.html',
   section: 'https://algs4.cs.princeton.edu/15uf/',
   file: '15uf/QuickUnionUF.java',
-  java, pseudo, help, run, parse, input,
+  java, pseudo, help, run, parse, actions, input,
   helpers: { find: true },
   views: { Both: [forest, table], Trees: [forest], Array: [table] },
   legend: [['', 'element'], ['ex', 'current or changing'], ['cmp', 'being looked at']],

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { record, visible, listing, choices, pick } from '../docs/js/trace.js';
+import { extend } from '../docs/js/actions.js';
 import heapsort from '../docs/js/algorithms/heapsort.js';
 import selection from '../docs/js/algorithms/selection.js';
 import insertion from '../docs/js/algorithms/insertion.js';
@@ -31,6 +32,10 @@ import lazyPrim from '../docs/js/algorithms/lazy-prim.js';
 import prim from '../docs/js/algorithms/prim.js';
 import acyclicSP from '../docs/js/algorithms/acyclic-sp.js';
 import dijkstra from '../docs/js/algorithms/dijkstra.js';
+import heapPQ from '../docs/js/algorithms/heap-pq.js';
+import bst from '../docs/js/algorithms/bst.js';
+import bstOrdered from '../docs/js/algorithms/bst-ordered.js';
+import redBlack from '../docs/js/algorithms/red-black.js';
 
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const int = n => Math.floor(Math.random() * n);
@@ -133,7 +138,77 @@ function randomGraph() {
 }
 const randomUnions = () => { const n = 2 + int(15); return [n, ...Array.from({ length: 1 + int(20) }, () => `${int(n)} ${int(n)}`)].join('\n'); };
 
+// Replays pushes and pops on a plain list. `take` removes the next item.
+const replay = (ops, take) => { const on = [], out = []; for (const { item } of ops) if (item === undefined) out.push(take(on)); else on.push(item); return { on, out }; };
+const inOut = max => () => { const out = []; for (let n = 0, i = 0; i < 1 + int(40); i++) if (n && int(5) < 2) { out.push('-'); n--; } else if (n < max) { out.push(int(100)); n++; } return out.join(' ') || '1'; };
+const badInOut = ['', '-', 'a - -', 'toolong', Array(20).fill('a').join(' '), 'a - '.repeat(60)];
+
+// The keys of a drawn tree, checked for order, sizes and links.
+function drawn({ items, links }) {
+  const at = new Map(items.map(x => [x.id, x])), kid = (x, side) => at.get(links.find(l => l.a === x.id && l.side === side)?.b);
+  const walk = x => x ? [...walk(kid(x, 'left')), x, ...walk(kid(x, 'right'))] : [];
+  const order = walk(items.find(x => x.row === 0));
+  assert.equal(order.length, items.length);
+  order.forEach((x, i) => { assert.equal(x.col, i); assert.equal(x.size, walk(x).length); if (i) assert.ok(order[i - 1].k < x.k, 'keys out of order'); });
+  return order;
+}
+// Checks the rules of a left-leaning red-black tree and returns its keys and values.
+function redBlackRules(root) {
+  const out = [];
+  const walk = x => { // returns [black height, size]
+    if (!x) return [0, 0];
+    assert.ok(!x.right?.red, 'red link leans right');
+    assert.ok(!(x.red && x.left?.red), 'two red links in a row');
+    const [a, n] = walk(x.left);
+    out.push([x.k, x.val]);
+    const [b, m] = walk(x.right);
+    assert.equal(a, b, 'black height');
+    assert.equal(x.size, n + m + 1);
+    return [a + !x.red, x.size];
+  };
+  assert.ok(!root?.red, 'red root');
+  walk(root);
+  out.forEach((x, i) => assert.ok(!i || out[i - 1][0] < x[0], 'keys out of order'));
+  return out;
+}
+const letters = (n, of = 16) => Array.from({ length: n }, () => String.fromCharCode(65 + int(of)));
+const started = start => new Map(start.map((k, i) => [k, i]));
+function ordered({ start, ops }, { results }) {
+  const keys = [...new Set(start)].sort(compare), last = xs => xs.at(-1) ?? 'error';
+  assert.deepEqual(results, ops.map(({ op, args: [x, y] }) => ({
+    floor: () => last(keys.filter(k => k <= x)), ceiling: () => keys.find(k => k >= x) ?? 'error', select: () => keys[x] ?? 'error',
+    rank: () => keys.filter(k => k < x).length, keys: () => keys.filter(k => k >= x && k <= y).join(' '),
+  })[op]()));
+}
+
 const all = [
+  { alg: heapPQ, check: (ops, s, { min }) => {
+    const { on, out } = replay(ops, l => { const x = l.sort(compare).at(min ? 0 : -1); l.splice(l.indexOf(x), 1); return x; });
+    assert.deepEqual(s.out, out);
+    assert.deepEqual(s.a.map(x => x.k).sort(compare), on.sort(compare));
+    s.a.forEach((x, i) => { if (i) assert.ok(compare(s.a[(i + 1 >> 1) - 1].k, x.k) * (min ? 1 : -1) <= 0, 'heap order'); });
+    assert.ok(s.n < s.length && (s.n === 0 || s.length <= 4 * s.n + 4));
+  }, random: inOut(15), bad: badInOut },
+  { alg: bst, check: ({ start, ops }, s) => {
+    const map = started(start), got = [];
+    for (const { op, args: [k, v] } of ops) if (op === 'put') map.set(k, v); else if (op === 'get') got.push(String(map.get(k) ?? null)); else map.delete(k);
+    assert.deepEqual(s.results, got);
+    assert.deepEqual(drawn(s.tree).map(x => [x.k, x.sub]), [...map].sort((a, b) => compare(a[0], b[0])));
+  }, random: () => [`tree ${letters(int(14)).join(' ')}`, ...letters(1 + int(12)).map(k => [`put ${k} ${int(50)}`, `get ${k}`, `delete ${k}`, `delete ${k}`][int(4)])].join('\n'), bad: ['', 'tree A B', 'add A 1', 'put A', 'get', 'put A 1\ntree B', 'put toolong 1', 'put A toolong'] },
+  { alg: bstOrdered, check: ordered, random: () => [`tree ${letters(1 + int(12)).join(' ')}`, ...letters(1 + int(6)).map(k => [`floor ${k}`, `ceiling ${k}`, `rank ${k}`, `select ${int(12)}`, `keys ${k} ${letters(1)}`][int(5)])].join('\n'), bad: ['', 'tree A B', 'floor A', 'tree A\nselect x', 'tree A\nkeys A', 'tree A\nput A 1'] },
+  { alg: redBlack, check: ({ start, ops }, s) => {
+    const map = started(start);
+    let val = start.length;
+    for (const { op, args: [k] } of ops) if (op === 'put') map.set(k, val++); else map.delete(op === 'delete' ? k : [...map.keys()].sort(compare)[0]);
+    assert.deepEqual(redBlackRules(s.root), [...map].sort((a, b) => compare(a[0], b[0])));
+  }, random: () => {
+    const c = letters(int(17)), on = new Set(c), lines = c.length ? [`tree ${c.join(' ')}`] : [];
+    for (let q = 0; q < 1 + int(12); q++) {
+      const [k] = letters(1), op = on.size ? int(3) : 0;
+      if (op === 0) { on.add(k); lines.push(`put ${k}`); } else if (op === 1) { on.delete(k); lines.push(`delete ${k}`); } else { on.delete([...on].sort()[0]); lines.push('deleteMin'); }
+    }
+    return lines.join('\n');
+  }, bad: ['', 'tree A B', 'deleteMin', 'put', 'tree A\ndelete', 'tree A\ndeleteMin\ndeleteMin', 'put toolong', 'put A\ntree B', 'add A'] },
   { alg: heapsort, check: sorted, random: () => words(2 + int(19)), bad: ['', 'A', 'toolong B', words(21)] },
   ...[selection, insertion, shellsort, mergesort, quicksort, quick3way].map(alg => ({ alg, check: sorted, random: () => words(2 + int(15)), bad: ['', 'A', words(21)] })),
   { alg: quickselect, check: (input, state, { k }) => assert.equal(state.answer, [...input].sort(compare)[k]), random: () => words(2 + int(15)), bad: ['', 'A', words(17)] },
@@ -218,3 +293,37 @@ for (const { alg, check, random, bad } of all) {
     for (const b of bad) assert.throws(() => alg.parse(b), e => e.constructor === Error && e.message.length > 10, `accepted: ${b}`);
   });
 }
+
+for (const { alg, check, random } of all.filter(x => x.alg.actions)) {
+  test(`${alg.title}: an operation can be added after any other`, () => {
+    const texts = [...alg.demos.map(d => pick(d.text)), ...Array.from({ length: 60 }, random)];
+    let done = 0;
+    for (const text of texts) for (const opts of settings(alg, alg.parse(text))) {
+      const count = alg.actions.split(text).ops.length, old = record(alg, alg.parse(text), opts), started = new Set(old.map(s => s.op));
+      assert.equal(old.at(-1).op, count);
+      for (let i = 1; i <= count; i++) assert.ok(started.has(i), `operation ${i} has no steps`);
+      for (const [op, names] of Object.entries(pick(alg.actions.ops, opts))) {
+        const keep = 1 + int(count), number = /^\d/.test(text.replace(/^(tree|\w+ \d+|\w+) /, ''));
+        const args = names.map(x => /key/.test(x) && !number ? String.fromCharCode(65 + int(16)) : String(int(8)));
+        let longer;
+        try { longer = extend(alg, text, keep, names, op, args); } catch (e) { assert.equal(e.constructor, Error); assert.ok(e.message.length > 10); continue; }
+        done++;
+        const input = alg.parse(longer), steps = record(alg, input, opts), before = s => s.filter(x => x.op <= keep && x.line !== 'union.end').map(x => x.line);
+        assert.equal(steps.at(-1).op, keep + 1);
+        assert.deepEqual(before(steps), before(old));
+        for (const on of [[], Object.keys(alg.helpers)]) assert.ok(visible(steps, new Set(on)).some(i => steps[i].op === keep + 1));
+        check(input, steps.at(-1).state, opts, 'extended');
+      }
+    }
+    assert.ok(done > 30, `only ${done} were possible`);
+  });
+}
+
+test('added operations that make no sense are refused', () => {
+  const no = (alg, text, keep, op, args, why) => assert.throws(() => extend(alg, text, keep, args.map(() => 'key'), op, args), why);
+  no(heapPQ, 'P Q -', 1, 'insert', [''], /Fill in the box for key/);
+  no(heapPQ, 'P Q -', 1, 'insert', ['-'], /can't be used/);
+  no(heapPQ, 'P - Q', 2, 'delMax', [], /already empty/);
+  no(bst, 'tree 10 9 2\nput 3 0', 1, 'put', ['Z', '1'], /all numbers or all words/);
+  no(bst, 'put A 1', 1, 'put', ['B C', '1'], /can't be used/);
+});

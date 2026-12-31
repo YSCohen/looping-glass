@@ -1,3 +1,4 @@
+import { lineActions } from '../actions.js';
 import { compare } from '../keys.js';
 import { minHeap } from '../heap.js';
 import { heapTreeView } from '../views/heap-tree.js';
@@ -352,7 +353,7 @@ function parse(text) {
     ops.push({ op, ...(args.length ? { i: +args[0] } : {}), ...(args.length > 1 ? { key: args[1] } : {}) });
   }
   if (!ops.length) throw Error('Enter at least one line, such as: insert 0 it');
-  if (ops.length > 40) throw Error('Use at most 40 lines.');
+  if (ops.length > 100) throw Error('Use at most 100 lines.');
   const given = ops.filter(o => o.key !== undefined);
   if (given.every(o => /^-?\d+(\.\d+)?$/.test(o.key))) for (const o of given) o.key = +o.key;
   // Try it out, so that mistakes are reported here and not as exceptions in the run.
@@ -384,6 +385,7 @@ export default {
   section: 'https://algs4.cs.princeton.edu/24pq/',
   file: '24pq/IndexMinPQ.java',
   java, pseudo, help, run, parse,
+  actions: lineActions({ insert: ['index', 'key'], delMin: [], changeKey: ['index', 'key'], delete: ['index'] }),
   helpers: { swim: true, sink: true, greater: false, exch: false },
   views: { Both: [tree, table], Heap: [tree], Arrays: [table] },
   legend: [['', 'key, with its index below'], ['cmp', 'being looked at'], ['ex', 'moving'], ['dim', 'being removed']],

@@ -1,3 +1,4 @@
+import { lineActions } from '../actions.js';
 import { arrayView } from '../views/array.js';
 import { tableView } from '../views/table.js';
 
@@ -389,7 +390,7 @@ function parse(text) {
     ops.push({ op, key: args[0], ...(op === 'put' ? { val: args[1] } : {}) });
   }
   if (!ops.length) throw Error('Enter at least one line, such as: put S 0');
-  if (ops.length > 40) throw Error('Use at most 40 lines.');
+  if (ops.length > 100) throw Error('Use at most 100 lines.');
   if (new Set(ops.filter(o => o.op === 'put').map(o => o.key)).size > 15) throw Error('Use at most 15 different keys, so that the table fits on the screen.');
   return ops;
 }
@@ -409,6 +410,7 @@ export default {
   file: '34hash/LinearProbingHashST.java',
   java, pseudo, help, run, parse,
   options: [{ key: 'fixed', label: 'Table', choices: [[true, '16 slots, no resizing (textbook)'], [false, 'Starts at 4, resizes (real code)']] }],
+  actions: lineActions({ put: ['key', 'value'], get: ['key'], delete: ['key'] }),
   helpers: { hash: false, contains: false, put: true, resize: true },
   views: { All: [keys, vals, temp, table], Table: [keys, temp] },
   legend: [['', 'key'], ['cmp', 'being looked at'], ['ex', 'changing']],

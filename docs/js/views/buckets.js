@@ -3,7 +3,7 @@ import { columns } from './array.js';
 
 // An array above a row of buckets. Items fly between the two.
 // state: a = [{id, k} or null], out = [{id, k}] in no slot of a (drawn in their bucket),
-//   buckets = [{ label, items: [{id, k}] }], cls = class per item id, width = digits to pad to, digit = lit digit (0 = last)
+//   buckets = [{ label, items: [{id, k}] }], cls = class per item id
 export const bucketsView = () => host => {
   const c = canvas(host, 'The array a[] and the buckets');
   host.classList.add('v-buckets');
@@ -32,10 +32,9 @@ export const bucketsView = () => host => {
     }, (g, it) => {
       g.setAttribute('class', 'item ' + (s.cls[it.id] ?? ''));
       g.style.transform = `translate(${it.x}px,${it.y}px)`;
-      const [r, t] = g.children, text = String(it.k).padStart(s.width ?? 0, '0');
+      const [r, t] = g.children, text = String(it.k);
       for (const [k, v] of [['x', -it.w / 2], ['y', -it.h / 2], ['width', it.w], ['height', it.h]]) r.setAttribute(k, v);
-      const at = text.length - 1 - s.digit; // NaN if no digit is lit
-      t.replaceChildren(...[...text].map((ch, i) => Object.assign(el('tspan', i === at ? { class: 'lit' } : {}), { textContent: ch })));
+      t.textContent = text;
       t.setAttribute('font-size', Math.min(17, it.h * .6, 1.5 * (it.w - 4) / text.length));
     });
   };

@@ -1,6 +1,6 @@
 import { forestView } from '../views/forest.js';
 import { tableView } from '../views/table.js';
-import { parse, text, random, input, tinyUF } from '../union-find.js';
+import { parse, text, random, input, actions, tinyUF } from '../union-find.js';
 
 const java = compress => `
 public ${compress ? 'WeightedQuickUnionPathCompressionUF' : 'WeightedQuickUnionUF'}(int n) { //@init
@@ -245,7 +245,7 @@ export default {
   source: o => `https://algs4.cs.princeton.edu/15uf/${o.compress ? 'WeightedQuickUnionPathCompressionUF' : 'WeightedQuickUnionUF'}.java.html`,
   section: 'https://algs4.cs.princeton.edu/15uf/',
   file: o => `15uf/${o.compress ? 'WeightedQuickUnionPathCompressionUF' : 'WeightedQuickUnionUF'}.java`,
-  java: o => java(o.compress), pseudo: o => pseudo(o.compress), help: o => help(o.compress), run, parse,
+  java: o => java(o.compress), pseudo: o => pseudo(o.compress), help: o => help(o.compress), run, parse, actions,
   options: [{ key: 'compress', label: 'Path compression', choices: [[false, 'Off'], [true, 'On']] }],
   helpers: { find: true },
   views: { Both: [forest, table], Trees: [forest], Arrays: [table] },

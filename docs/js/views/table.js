@@ -15,7 +15,10 @@ export const tableView = () => host => {
     r.append(...cells);
     return r;
   };
-  return ({ table: { cols, rows } }) => {
+  return ({ table: t }) => {
+    host.hidden = !t; // a version without a table
+    if (!t) return;
+    const { cols, rows } = t;
     const head = document.createElement('thead'), body = document.createElement('tbody');
     head.append(row(cell('th', ''), ...cols.map(c => cell('th', c))));
     body.append(...rows.map(r => row(cell('th', r.name), ...r.cells.map((c, i) => cell('td', c, r.cls[i])))));

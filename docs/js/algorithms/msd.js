@@ -2,6 +2,7 @@ import { parseKeys } from '../keys.js';
 import { stringJava, stringPseudo, stringHelp, stringTools, name } from '../string-sort.js';
 import { stringsView } from '../views/strings.js';
 import { tableView } from '../views/table.js';
+import { starts } from '../starts.js';
 
 const java = `
 public static void sort(String[] a) { //@main
@@ -125,7 +126,7 @@ function run(words, t, { cutoff }) {
   t.snapshot = ({ cur = [], ptr = {}, to = [], c = null, slot = 0 } = {}) => ({
     a: [...a], ptr, lo: now.lo, hi: now.hi, d: now.d, len, phase: now.d < 0 ? 'Sorted' : `Character ${now.d}`,
     cls: a.map((_, i) => (fin.has(i) ? 'done' : i < now.lo || i > now.hi ? '' : moved.has(i) ? 'U' : 'E') + (cur.includes(i) ? ' cur' : '')),
-    aux: { a: [...aux], d: now.d, lo: 0, hi: n - 1, len, ptr: {}, cls: aux.map((_, i) => 'E' + (to.includes(i) ? ' cur' : '')) },
+    aux: { a: [...aux], d: now.d, lo: 0, hi: n - 1, len, ptr: now.placed ? starts(now.chars.map(x => [label(x), at(x + 1)]), ' →') : {}, cls: aux.map((_, i) => 'E' + (to.includes(i) ? ' cur' : '')) },
     table: {
       cols: now.chars.length ? now.chars.map(label) : ['c'],
       rows: [1, 2].map(q => ({
@@ -158,6 +159,7 @@ function run(words, t, { cutoff }) {
       }
       let sum = 0;
       for (let r = 0; r <= 257; r++) { sum += at(r); count.set(r, sum); }
+      now.placed = true;
       t.set({ i: undefined, c: undefined });
       const [x, y] = now.chars;
       t.step('sum', `Add up the counters, so that \`count[c+1]\` is where the first string with character c goes. ${name(x)} starts at 0${y === undefined ? '' : `, and ${name(y)} at ${at(y + 1)}`}.`);
@@ -172,6 +174,7 @@ function run(words, t, { cutoff }) {
       }
       for (let i = lo; i <= hi; i++) a[i] = aux[i - lo];
       moved.clear();
+      now.placed = false;
       t.set({ i: undefined, c: undefined });
       t.step('copy', `Copy everything back. ${range(lo, hi)} is now in order by character ${d}.`);
       aux.fill(null);
@@ -232,6 +235,7 @@ export default {
     ],
     watch: [
       'It reads only as many characters as it needs. Once a group has a single string, the rest of that string is never read.',
+      'The letters beside `aux[]` are the counters. Each one points to where the next string with that character goes, and then moves down by one.',
       'A string that ends counts as −1, which sorts before every character. That puts `sea` before `seashells`.',
       'Every call scans 258 counters, even to sort two strings. That is why the cutoff matters so much here.',
       'Equal strings are the slow case, because every character of them has to be read.',

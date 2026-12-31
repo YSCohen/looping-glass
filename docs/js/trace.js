@@ -4,6 +4,7 @@ export class Trace {
   steps = [];
   stack = [];
   counts = {};
+  op = 0; // number of operations started so far, on pages that run several
   snapshot = () => ({});
 
   // Set variables of the running method. undefined removes one that went out of scope.
@@ -17,7 +18,7 @@ export class Trace {
   // One executed line. `on` and `off` are helpers that must be followed / not followed.
   step(line, msg, marks = {}, on = [], off = []) {
     this.steps.push({
-      line, msg, off,
+      line, msg, off, op: this.op,
       on: [...this.stack.flatMap(f => f.helper || []), ...on],
       state: this.snapshot(marks),
       stack: this.stack.map(f => ({ fn: f.fn, vars: { ...f.vars } })),
@@ -31,6 +32,7 @@ export class Trace {
   //   after   r => [message, marks], shown on the calling line once it returns
   //   always  show `after` even when the call was followed
   call(line, { helper = null, fn, vars = {}, enter, marks, after, always }, body) {
+    if (!this.stack.length) this.op++;
     if (enter) this.step(line, enter, marks, helper ? [helper] : []);
     this.stack.push({ helper, fn, vars: { ...vars } });
     const r = body();

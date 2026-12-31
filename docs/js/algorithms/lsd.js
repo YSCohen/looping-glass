@@ -1,5 +1,6 @@
 import { stringsView } from '../views/strings.js';
 import { tableView } from '../views/table.js';
+import { starts } from '../starts.js';
 
 const java = `
 public static void sort(String[] a, int w) { //@sort
@@ -76,13 +77,13 @@ const help = {
 
 function run(words, t) {
   const n = words.length, w = words[0].length, a = words.map((k, id) => ({ id, k })), aux = Array(n).fill(null), moved = new Set();
-  let phase = '', d = w, count = new Map(), chars = [];
+  let phase = '', d = -1, placed = false, count = new Map(), chars = [];
   const at = c => count.get(c) ?? 0;
   t.snapshot = ({ cur = [], to = [], c = null, next = false } = {}) => ({
     a: [...a], phase, d, lo: 0, hi: n - 1, len: w, ptr: cur.length ? { i: cur[0] } : {},
     cls: a.map((_, i) => (moved.has(i) ? 'U' : 'E') + (cur.includes(i) ? ' cur' : '')),
-    aux: { a: [...aux], d, lo: 0, hi: n - 1, len: w, ptr: {}, cls: aux.map((_, i) => 'E' + (to.includes(i) ? ' cur' : '')) },
-    table: {
+    aux: { a: [...aux], d, lo: 0, hi: n - 1, len: w, ptr: placed ? starts(chars.map(x => [String.fromCharCode(x), at(x)]), ' →') : {}, cls: aux.map((_, i) => 'E' + (to.includes(i) ? ' cur' : '')) },
+    table: !chars.length ? { cols: ['c'], rows: ['count[c]', 'count[c+1]'].map(name => ({ name, cells: [''], cls: [''] })) } : {
       cols: chars.map(x => String.fromCharCode(x)),
       rows: [
         { name: 'count[c]', cells: chars.map(at), cls: chars.map(x => x === c && !next ? 'ex' : '') },
@@ -108,6 +109,7 @@ function run(words, t) {
     let sum = 0;
     for (let r = 0; r <= 256; r++) { sum += at(r); total.set(r, sum); }
     count = total;
+    placed = true;
     t.set({ i: undefined });
     t.step('sum', `Add up the counters, so that \`count[c]\` is where the first string with character c goes. '${String.fromCharCode(chars[0])}' starts at 0${chars.length > 1 ? ` and '${String.fromCharCode(chars[1])}' at ${at(chars[1])}` : ''}.`);
     for (let i = 0; i < n; i++) {
@@ -120,6 +122,7 @@ function run(words, t) {
     }
     for (let i = 0; i < n; i++) a[i] = aux[i];
     moved.clear();
+    placed = false;
     t.set({ i: undefined });
     t.step('copy', d ? `Copy everything back. The strings are now in order from character ${d} on.` : 'Copy everything back.');
     aux.fill(null);
@@ -166,6 +169,7 @@ export default {
       ['Stable', 'Yes, because key-indexed counting is.'],
     ],
     watch: [
+      'The letters beside `aux[]` are the counters. Each one points to where the next string with that character goes, and then moves down by one.',
       'Characters before d appear faded, because they have not been looked at yet. The strings are in order by the rest.',
       'Each pass has to be stable. When two strings have the same character d, the earlier passes already put them in the right order.',
       'It reads every character of every string, even when the first character would settle the order.',
