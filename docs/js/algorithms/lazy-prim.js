@@ -182,6 +182,8 @@ export default {
   views: { Both: [view, strip, table], Graph: [view], 'Queue and arrays': [strip, table] },
   legend: [['dim', 'not in the tree'], ['ex', 'being scanned'], ['cmp', 'end of the current edge'], ['done', 'in the tree']],
   notes: {
+    title: 'Prim\'s minimum spanning tree algorithm (lazy version)',
+    about: 'Connects all the vertices of a graph with the smallest possible total weight. It grows one tree, always adding the lightest edge that leads out of it. Edges that have become useless stay on the queue until they come up.',
     facts: [
       ['Time', 'O(E log E).'],
       ['Extra memory', 'O(E), because every edge can be on the queue.'],

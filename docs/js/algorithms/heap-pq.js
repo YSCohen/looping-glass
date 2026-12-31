@@ -324,6 +324,7 @@ export default {
     { name: 'Random', text: random },
   ],
   notes: {
+    about: 'Holds a collection of keys. A key can be added at any time, and the largest one (or the smallest) can be removed at any time. The keys are kept in a binary heap, which is a tree stored in an array.',
     facts: [
       ['insert', 'O(log n). At most 1 + lg n compares.'],
       ['delMax, delMin', 'O(log n). At most 2 lg n compares.'],
@@ -334,6 +335,7 @@ export default {
       'A new key goes at the bottom and swims up. After a removal, a key from the bottom goes to the root and sinks.',
       'The array is not sorted. Heap order only says that no key is out of order with its parent.',
       'To keep the largest few keys out of many, use the queue that removes the smallest, and remove one whenever there is one too many.',
+      'A sorted array would give the largest key at once, but adding a key would be slow. An unsorted array has the opposite problem. A heap is fast at both.',
     ],
   },
 };

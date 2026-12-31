@@ -212,6 +212,7 @@ export default {
     { name: 'Random letters', text: () => Array.from({ length: 14 }, () => 'abcdef'[Math.floor(Math.random() * 6)]).join(' '), opts: { records: true } },
   ],
   notes: {
+    about: 'Puts keys in order when there are only a few possible values. It counts how often each value appears, and works out from the counts where every key has to go.',
     facts: [
       ['Time', 'O(n + R) for n keys with R possible values. It is the same for every input of that size.'],
       ['Extra memory', 'O(n + R). The bare-numbers version needs only O(R).'],

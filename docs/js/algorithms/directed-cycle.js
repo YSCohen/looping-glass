@@ -203,6 +203,7 @@ export default {
     { name: 'Random digraph', text: () => randomGraph() },
   ],
   notes: {
+    about: 'Finds out whether a digraph has a cycle, which is a path along the arrows that leads back to where it began. If there is one, it reports it.',
     facts: [
       ['Time', 'O(V + E).'],
       ['Extra memory', 'O(V).'],

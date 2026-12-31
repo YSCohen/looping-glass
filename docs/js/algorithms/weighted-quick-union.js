@@ -259,6 +259,7 @@ export default {
     { name: 'Random unions', text: random },
   ],
   notes: {
+    about: 'Keeps track of elements that are joined into sets, and tells whether two of them are in the same set. Each set is a tree, and the smaller tree always goes under the larger one, so that the trees stay short.',
     facts: [
       ['find, union', 'O(log n) in the worst case. No element is ever more than log₂ n links from its root.'],
       ['With path compression', 'Nearly constant per operation, averaged over a whole run of operations.'],

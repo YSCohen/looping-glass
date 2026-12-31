@@ -367,6 +367,8 @@ for (const { alg, check, random, bad } of all) {
     }
   });
 
+  test(`${alg.title}: the notes say what it does`, () => assert.ok(alg.notes.about.length > 40));
+
   // Pseudocode may leave out sanity checks, so it can have fewer tags.
   test(`${alg.title}: Java, pseudocode and help share the same tags`, () => {
     for (const opts of every) {

@@ -137,6 +137,7 @@ export default {
     { name: 'Random unions', text: random },
   ],
   notes: {
+    about: 'Keeps track of elements that are joined into sets, and tells whether two of them are in the same set. Every element stores the id of its set, so looking it up takes one step, but joining two sets means changing many ids.',
     facts: [
       ['find', 'O(1). One array access.'],
       ['union', 'O(n), because it checks every element.'],
@@ -146,6 +147,7 @@ export default {
       'Each set is drawn as an element with the others attached to it. The one on top is the element whose number the set uses as its id.',
       'Joining n elements into one set takes n − 1 unions that each check n elements, so about n² steps in total.',
       'union changes the ids of p\'s set, even when that is the larger set. Compare the two demos with the most and fewest changes.',
+      'Quick-union does the opposite: `union` changes only one entry once the two roots are known, but `find` may have to climb a long way.',
     ],
   },
 };

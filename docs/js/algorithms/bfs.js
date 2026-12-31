@@ -162,6 +162,7 @@ export default {
     { name: 'Random graph', text: () => randomGraph(), opts: { s: 0 } },
   ],
   notes: {
+    about: 'Finds everything that can be reached from a source vertex, along with a path to each vertex that uses as few edges as possible.',
     facts: [
       ['Time', 'O(V + E). Each vertex is processed once, and each edge is looked at once from each end.'],
       ['Extra memory', 'O(V).'],

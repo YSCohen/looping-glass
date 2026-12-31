@@ -85,6 +85,7 @@ export default {
     { name: 'Random letters', text: () => randomLetters(12) },
   ],
   notes: {
+    about: 'Puts an array in order, the way many people sort a hand of cards. It takes the keys one at a time and moves each one left until it fits among the ones before it.',
     facts: [
       ['Time', 'O(n²). About n²/4 compares on average, and n − 1 if the array is already sorted.'],
       ['Extra memory', 'O(1). It sorts in place.'],
@@ -94,6 +95,7 @@ export default {
       'Each exchange fixes exactly one pair of keys that is out of order. The number of exchanges is the number of such pairs.',
       'The keys on the left are in order, but not in their final places. A smaller key can still arrive.',
       'It is fast on tiny or almost sorted arrays. That is why other sorts switch to it for small subarrays.',
+      'Selection sort always does the same number of compares. Insertion sort stops early when a key is already in place, but it can need many more exchanges.',
     ],
   },
 };

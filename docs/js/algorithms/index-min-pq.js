@@ -398,6 +398,8 @@ export default {
     { name: 'Random operations', text: random },
   ],
   notes: {
+    title: 'Indexed minimum priority queue',
+    about: 'Holds a collection of keys, each with an index of its own, and gives back the smallest one. The index makes it possible to change or delete any key while it is waiting.',
     facts: [
       ['insert, delMin, changeKey, delete', 'O(log n) each.'],
       ['contains, smallest key', 'O(1).'],

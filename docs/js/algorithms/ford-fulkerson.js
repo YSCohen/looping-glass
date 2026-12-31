@@ -324,6 +324,8 @@ export default {
     { name: 'Random network', text: randomNetwork },
   ],
   notes: {
+    title: 'Ford–Fulkerson maximum flow algorithm',
+    about: 'Finds how much can flow through a network from one vertex to another, when every edge has a limit. As long as there is a path with room to spare, it sends more flow along it.',
     facts: [
       ['Time', 'O(VE²), because the paths with the fewest edges are used first. At most EV/2 paths are needed.'],
       ['Extra memory', 'O(V).'],

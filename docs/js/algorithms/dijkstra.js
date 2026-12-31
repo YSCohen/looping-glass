@@ -262,6 +262,8 @@ export default {
     { name: 'A negative edge', text: negativeEdge, opts: { s: 0 } },
   ],
   notes: {
+    title: 'Dijkstra\'s shortest paths algorithm',
+    about: 'Finds the shortest path from a source vertex to every other vertex, when no edge has a negative weight. It always goes on from the closest vertex that is not finished yet.',
     facts: [
       ['Time', 'O(E log V) in the worst case, with a binary heap as the queue.'],
       ['Extra memory', 'O(V).'],
@@ -273,6 +275,7 @@ export default {
       'edgeTo[] always holds one edge into each reached vertex, so those edges form a tree. A shorter path replaces an edge of the tree.',
       'With equal weights, the vertices are processed level by level, as in breadth-first search.',
       'With a negative edge, a vertex can get a shorter path after it was removed. The algs4 class refuses such graphs. Its relax method would put the vertex back on the queue, which can take exponential time. A version that never revisits vertices ends with wrong distances.',
+      'Without cycles, taking the vertices in topological order is faster and allows negative weights. With both cycles and negative weights, the Bellman–Ford algorithm is needed, which is slower in the worst case.',
     ],
   },
 };

@@ -167,6 +167,8 @@ export default {
   legend: [['dim', 'not visited'], ['ex', 'current'], ['', 'waiting for a call to finish'], ['cmp', 'being looked at'], ['done', 'done, with its component below']],
   input: sccInput, demos: sccDemos,
   notes: {
+    title: 'Kosaraju–Sharir strong components algorithm',
+    about: 'Splits a digraph into strong components. Two vertices are in the same one if each can be reached from the other. It does this with two depth-first searches, the first of them on the reversed digraph.',
     facts: [
       ['Time', 'O(V + E). It runs two depth-first searches, and reverses the digraph once.'],
       ['Extra memory', 'O(V + E), for the reversed digraph.'],
@@ -177,6 +179,7 @@ export default {
       'The second pass is almost the same code as for connected components. Only the order of the outer loop is different.',
       'Without any cycles, every vertex is a component of its own.',
       'The code of `DepthFirstOrder` is on the topological sort page.',
+      'Tarjan\'s algorithm finds the same components with one search, and without reversing anything. This one takes more work, but its code is simpler.',
     ],
   },
 };

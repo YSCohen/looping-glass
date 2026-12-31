@@ -313,6 +313,7 @@ export default {
     { name: 'Random graph', text: () => randomGraph(), opts: { directed: false, s: 0 } },
   ],
   notes: {
+    about: 'Finds everything that can be reached from a source vertex. It follows one path as far as it goes, and then backs up to try the next one.',
     facts: [
       ['Time', 'O(V + E). Each vertex is visited once, and each edge is looked at once from each end (or once in all, in a digraph).'],
       ['Extra memory', 'O(V), including the call stack.'],

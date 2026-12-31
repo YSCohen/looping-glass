@@ -426,6 +426,8 @@ export default {
     { name: 'Random operations', text: random, opts: { fixed: false } },
   ],
   notes: {
+    title: 'Hash table with linear probing',
+    about: 'Stores keys with values in an array. A hash function turns each key into a position. If that slot is taken, the key goes into the next free one.',
     facts: [
       ['put, get, delete', 'O(1) on average, if the hash function spreads the keys evenly and the table is at most half full. O(n) in the worst case.'],
       ['Half full', 'About 1.5 slots checked for a search hit, and 2.5 for a miss or an insertion.'],
@@ -436,6 +438,7 @@ export default {
       'A search stops at the first empty slot. That is why delete cannot just leave a hole: the keys after it would become unreachable.',
       'When the table is resized, keys land in different places, because the slot depends on m.',
       'With 16 slots, the letters in SEARCHEXAMPLE use the slots given in the textbook. All other keys use the real hash function.',
+      'A search tree compares keys to find its way, and keeps them in order. A hash table goes almost straight to the right place, but can\'t easily give the smallest key or a range.',
     ],
   },
 };

@@ -508,6 +508,8 @@ export default {
     { name: 'Random operations', text: () => { const c = shuffled('ABCDEFGHIJKLMNOP').slice(0, 13); return `tree ${c.slice(0, 10).join(' ')}\nput ${c[10]}\ndelete ${c[2]}\nput ${c[11]}\ndelete ${c[7]}\nput ${c[12]}\ndeleteMin`; } },
   ],
   notes: {
+    title: 'Left-leaning red-black tree',
+    about: 'Stores keys with values, like a binary search tree, but rearranges itself after every change so that it is never much taller than it has to be.',
     facts: [
       ['get, put, delete, deleteMin', 'O(log n) in the worst case. The height is at most 2 lg n.'],
       ['Extra memory', 'One bit per node for the color, on top of an ordinary search tree.'],

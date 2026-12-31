@@ -353,6 +353,8 @@ export default {
     { name: 'Random', text: random },
   ],
   notes: {
+    title: 'Ordered operations in a binary search tree',
+    about: 'Answers questions about the order of the keys: the nearest key below or above a given one, how many keys are smaller, which key has a given rank, and which keys are in a range.',
     facts: [
       ['floor, ceiling, rank, select', 'O(h), where h is the height of the tree.'],
       ['keys(lo, hi)', 'O(h) plus the number of keys in the range.'],

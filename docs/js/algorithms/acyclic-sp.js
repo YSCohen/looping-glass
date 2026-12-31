@@ -220,6 +220,8 @@ export default {
     { name: 'Random DAG', text: () => randomGraph({ V: 8, extra: 7, weighted: true, dag: true }), opts: { s: 0 } },
   ],
   notes: {
+    title: 'Shortest and longest paths in a DAG',
+    about: 'Finds the shortest or longest path from a source vertex to every other vertex, in a digraph without cycles. It goes through the vertices in topological order.',
     facts: [
       ['Time', 'O(V + E). Each edge is relaxed once.'],
       ['Extra memory', 'O(V).'],

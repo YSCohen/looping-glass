@@ -231,6 +231,7 @@ export default {
     { name: 'Random cycles', text: randomEulerian },
   ],
   notes: {
+    about: 'Finds a route through a graph that uses every edge exactly once and ends where it began, if there is one.',
     facts: [
       ['Time', 'O(V + E). Each edge is taken from two queues.'],
       ['Extra memory', 'O(V + E).'],

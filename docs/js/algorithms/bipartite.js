@@ -204,6 +204,7 @@ export default {
     { name: 'Random graph', text: () => Math.random() < .5 ? randomBipartite(5, 5, 10) : randomGraph({ V: 9, extra: 2 }) },
   ],
   notes: {
+    about: 'Finds out whether the vertices of a graph can be split into two groups, so that every edge goes from one group to the other. If not, it finds a cycle that makes it impossible.',
     facts: [
       ['Time', 'O(V + E).'],
       ['Extra memory', 'O(V).'],

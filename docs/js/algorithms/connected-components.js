@@ -139,6 +139,7 @@ export default {
     { name: 'Random graph', text: () => `12\n9\n${randomGraph({ V: 12, extra: 0 }).split('\n').slice(4).join('\n')}` },
   ],
   notes: {
+    about: 'Splits an undirected graph into its separate pieces. Two vertices get the same number exactly when there is a path between them.',
     facts: [
       ['Time', 'O(V + E) to set up. After that, checking whether two vertices are connected takes O(1).'],
       ['Extra memory', 'O(V).'],

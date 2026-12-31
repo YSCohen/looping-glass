@@ -306,6 +306,8 @@ export default {
     { name: 'Random graph', text: () => randomBipartite(6, 6, 13) },
   ],
   notes: {
+    title: 'Maximum bipartite matching',
+    about: 'Pairs up as many vertices as possible from two groups, such as people and jobs, using only the edges of the graph. Each vertex can be in only one pair.',
     facts: [
       ['Time', 'O((E + V) V). Each search takes O(E + V), and each one but the last adds a pair.'],
       ['Extra memory', 'O(V).'],

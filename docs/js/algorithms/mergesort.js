@@ -255,6 +255,7 @@ export default {
     { name: 'Random letters', text: () => randomLetters(13) },
   ],
   notes: {
+    about: 'Puts an array in order. It sorts the two halves separately, and then merges them into one sorted array.',
     facts: [
       ['Time', 'O(n log n), even in the worst case. At most n log₂ n compares.'],
       ['Extra memory', 'O(n), for aux[].'],
@@ -265,6 +266,7 @@ export default {
       'Each level of the tree merges every key once, and there are about log₂ n levels.',
       'If one piece runs out early, the rest of the other is copied with no more compares.',
       'The bottom-up version does the same kind of merges with no recursion: all the pieces of length 1, then 2, then 4.',
+      'Quicksort needs no second array and is usually faster. Mergesort is stable, and it never takes more than about n log₂ n compares, whatever the input is.',
     ],
   },
 };

@@ -107,6 +107,7 @@ export default {
     { name: 'Random letters', text: () => randomLetters(15), opts: { k: 7 } },
   ],
   notes: {
+    about: 'Finds the key that would be at position k if the array were sorted, such as the median, without sorting the whole array.',
     facts: [
       ['Time', 'O(n) on average. O(n²) in the worst case, which the shuffle makes very unlikely.'],
       ['Extra memory', 'O(1). It works in place, with no recursion.'],

@@ -152,6 +152,7 @@ export default {
     { name: 'Random colors', text: colors },
   ],
   notes: {
+    about: 'Puts an array in order, and is especially fast when many keys are equal. It works like quicksort, but splits the array into three parts: smaller than the pivot, equal to it, and larger.',
     facts: [
       ['Time', 'O(n) when there are only a few different keys. Otherwise the same as quicksort: O(n log n) on average, O(n²) in the worst case.'],
       ['Extra memory', 'O(log n) on average, for the call stack.'],

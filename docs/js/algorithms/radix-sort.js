@@ -273,6 +273,7 @@ export default {
     { name: 'Random numbers', text: () => Array.from({ length: 12 }, () => Math.floor(Math.random() * 1000)).join(' ') },
   ],
   notes: {
+    about: 'Puts numbers in order without comparing them. It sorts them by their last digit, then by the one before it, and so on up to the first.',
     facts: [
       ['Time', 'O(d (n + R)) for n keys with d digits in base R. It is the same for every input of that size.'],
       ['Extra memory', 'O(n + R).'],
@@ -284,6 +285,7 @@ export default {
       'Both versions make the same passes. Key-indexed counting works out in advance where each bucket would start, so all of them fit in one array, `aux[]`. The digits beside it are the counters, and each one points to where the next key with that digit goes.',
       'Each bucket holds one digit value, so nothing ever has to be sorted inside a bucket.',
       'A larger base means fewer passes but more buckets.',
+      'Counting sort does it all in one pass, but needs a counter for every possible value. Radix sort needs only one for each possible digit, and makes several passes. LSD string sort is the same idea for strings.',
     ],
   },
 };

@@ -151,6 +151,8 @@ export default {
     } },
   ],
   notes: {
+    title: 'Swap two nodes of a linked list',
+    about: 'Exchanges two nodes in a linked list by changing the links that lead to them and from them. The items stay in their nodes.',
     facts: [
       ['Time', 'O(n), all of it for finding the two nodes before. The swap itself changes four links.'],
       ['Extra memory', 'O(1).'],

@@ -205,6 +205,7 @@ export default {
     { name: 'Random numbers', text: () => Array.from({ length: 7 }, () => Math.floor(Math.random() * 100)).join(' ') },
   ],
   notes: {
+    about: 'Puts the items of a stack in order, using only what a stack allows: adding an item on top, and looking at or removing the top one.',
     facts: [
       ['Time', 'O(n²) in the worst case, because every item may have to pass all the others.'],
       ['Extra memory', 'O(n): a second stack, or as many waiting calls.'],

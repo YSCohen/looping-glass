@@ -162,6 +162,8 @@ export default {
   views: { Both: [view, table], Graph: [view], Arrays: [table] },
   legend: [['', 'vertex, with its tree below'], ['cmp', 'end of the current edge'], ['done', 'edge in the tree'], ['dash', 'chosen edge']],
   notes: {
+    title: 'Borůvka\'s minimum spanning tree algorithm',
+    about: 'Connects all the vertices of a graph with the smallest possible total weight. It works in rounds. In each round, every tree chooses the lightest edge that leads out of it, and all those edges are added.',
     facts: [
       ['Time', 'O(E log V). Each round looks at every edge, and there are at most lg V rounds.'],
       ['Extra memory', 'O(V).'],

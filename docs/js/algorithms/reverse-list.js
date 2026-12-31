@@ -141,6 +141,7 @@ export default {
     { name: 'Random items', text: () => randomItems(8) },
   ],
   notes: {
+    about: 'Turns a linked list around, so that the last node comes first. It changes the links, and makes no new nodes.',
     facts: [
       ['Time', 'O(n). Every link is turned around once.'],
       ['Extra memory', 'O(1) with a loop. O(n) with recursion, because every node has a call that is waiting.'],

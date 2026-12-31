@@ -144,6 +144,8 @@ export default {
     { name: 'Random items', text: () => randomItems(9), opts: { find: 'middle' } },
   ],
   notes: {
+    title: 'Middle and nth from last node of a linked list',
+    about: 'Finds the middle node of a linked list, or the nth one from the end, in one pass and without counting the nodes first.',
     facts: [
       ['Time', 'O(n), in a single pass.'],
       ['Extra memory', 'O(1). The list does not have to be counted or copied.'],

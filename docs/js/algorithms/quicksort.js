@@ -100,6 +100,7 @@ export default {
     { name: 'Random letters', text: () => randomLetters(14) },
   ],
   notes: {
+    about: 'Puts an array in order. It picks one key as the pivot, moves smaller keys to its left and larger keys to its right, and then sorts the two parts the same way.',
     facts: [
       ['Time', 'About 1.39 n log₂ n compares on average. O(n²) in the worst case, which the shuffle makes very unlikely.'],
       ['Extra memory', 'O(log n) on average, for the call stack.'],
@@ -109,6 +110,7 @@ export default {
       'After each partition, the pivot is in its final place and never moves again.',
       'Both scans stop at keys equal to the pivot. That looks wasteful, but it keeps the splits even when many keys are equal.',
       'If the pivot is always the smallest or largest key, each call removes only one key. A sorted array without a shuffle does exactly that.',
+      'Mergesort splits first and does its work when it merges. Quicksort does its work first, so there is nothing left to do after the two parts are sorted. It needs no second array, but it is not stable.',
     ],
   },
 };

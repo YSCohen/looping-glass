@@ -149,6 +149,8 @@ export default {
   views: { Both: [view, strip, table], Graph: [view], Arrays: [strip, table] },
   legend: [['', 'vertex'], ['cmp', 'end of the current edge'], ['done', 'edge in the tree']],
   notes: {
+    title: 'Kruskal\'s minimum spanning tree algorithm',
+    about: 'Connects all the vertices of a graph with the smallest possible total weight. It goes through the edges from lightest to heaviest, and takes each one that doesn\'t close a cycle.',
     facts: [
       ['Time', 'O(E log E), nearly all of it for sorting.'],
       ['Extra memory', 'O(E).'],
@@ -158,6 +160,7 @@ export default {
       'An edge is skipped only if its two ends are already connected by lighter edges.',
       'Union-find makes that check fast. Searching the graph each time would be much slower.',
       'If several edges have the same weight, there can be more than one minimum spanning tree. They all have the same total weight.',
+      'Prim\'s algorithm grows a single tree from one vertex, and only ever looks at edges that touch it. Kruskal\'s algorithm considers the edges of the whole graph in order of weight.',
     ],
   },
 };

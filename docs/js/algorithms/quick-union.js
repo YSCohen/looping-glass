@@ -148,6 +148,7 @@ export default {
     { name: 'Random unions', text: random },
   ],
   notes: {
+    about: 'Keeps track of elements that are joined into sets, and tells whether two of them are in the same set. Each set is a tree, and the root of the tree stands for the set. Joining two sets puts one root under the other.',
     facts: [
       ['find, union', 'Up to O(n), because a tree can be a single long chain.'],
       ['Changing links', 'union changes only one array entry. The time goes into finding the two roots.'],

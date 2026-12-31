@@ -116,6 +116,7 @@ export default {
     { name: 'Random letters', text: () => randomLetters(16) },
   ],
   notes: {
+    about: 'Puts an array in order by running insertion sort several times. The first passes compare keys that are far apart, and the last one compares neighbors.',
     facts: [
       ['Time', 'At most O(n^1.5) compares with these step sizes. Usually far fewer.'],
       ['Extra memory', 'O(1). It sorts in place.'],

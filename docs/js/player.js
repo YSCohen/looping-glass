@@ -61,7 +61,8 @@ export function mount(alg) {
     <p id="error" role="alert"></p>
   </form>
   <section>
-    <h2>Notes</h2>
+    <h2>${esc(alg.notes.title ?? alg.title)}</h2>
+    <p class="about">${rich(alg.notes.about)}</p>
     <dl>${alg.notes.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${rich(v)}</dd>`).join('')}</dl>
     <ul>${alg.notes.watch.map(w => `<li>${rich(w)}</li>`).join('')}</ul>
   </section>

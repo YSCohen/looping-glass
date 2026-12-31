@@ -94,6 +94,7 @@ export default {
     { name: 'Random letters', text: () => randomLetters(12) },
   ],
   notes: {
+    about: 'Puts an array in order. It finds the smallest key and moves it to the front, then finds the smallest of the rest, and so on.',
     facts: [
       ['Time', 'Always about n²/2 compares, even if the array is already sorted.'],
       ['Exchanges', 'Exactly n. That is the fewest of the elementary sorts.'],
@@ -103,6 +104,7 @@ export default {
     watch: [
       'Each pass learns only which key is smallest. The next pass starts over and repeats most of the compares.',
       'The number of compares does not depend on the input at all. Compare the counts for the sorted and reversed demos.',
+      'Insertion sort does about half as many compares on average, and far fewer on an array that is almost in order. Selection sort makes fewer exchanges: at most one for each key.',
     ],
   },
 };

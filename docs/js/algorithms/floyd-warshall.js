@@ -185,6 +185,8 @@ export default {
     { name: 'Random digraph', text: () => randomGraph({ V: 6, extra: 6, weighted: true }) },
   ],
   notes: {
+    title: 'Floyd–Warshall all-pairs shortest paths algorithm',
+    about: 'Finds the shortest path from every vertex to every other one, in a single table. Weights can be negative.',
     facts: [
       ['Time', 'O(V³), however many edges there are.'],
       ['Extra memory', 'O(V²).'],
@@ -195,6 +197,7 @@ export default {
       'The loop over the middle vertex has to be the outer one. In any other order, some paths would be put together before their halves are ready.',
       'Row i and column i don\'t change during round i, so it is safe to write into the same array.',
       'With few edges, running Dijkstra\'s algorithm from every vertex is faster, as long as no weight is negative.',
+      'Dijkstra\'s algorithm and the Bellman–Ford algorithm start from one source. This one finds the paths from all of them together.',
     ],
   },
 };

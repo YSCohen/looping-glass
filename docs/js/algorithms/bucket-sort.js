@@ -166,6 +166,7 @@ export default {
     { name: 'Random keys', text: () => ['100 ', ...Array.from({ length: 14 }, () => Math.floor(Math.random() * 100))].join(' '), opts: { m: 10 } },
   ],
   notes: {
+    about: 'Puts numbers in order. It divides the range of values into equal parts, puts each number into the bucket for its part, sorts each bucket, and then joins them.',
     facts: [
       ['Time', 'O(n + m) on average, if the keys are spread evenly and there are about as many buckets as keys. O(n²) if they all share a bucket, because of insertion sort.'],
       ['Extra memory', 'O(n + m).'],
@@ -175,6 +176,7 @@ export default {
       'Keys arrive in a bucket in input order, not in sorted order. That is why the buckets have to be sorted.',
       'When all the keys land in one bucket, the buckets did nothing, and insertion sort does all the work.',
       'With one bucket per possible value, the keys in a bucket are all equal. That is counting sort with lists in place of counters.',
+      'Radix sort also uses buckets, but goes by one digit at a time and never sorts inside a bucket. Bucket sort makes one pass, and is fast only when the numbers are spread out evenly.',
     ],
   },
 };

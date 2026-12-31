@@ -222,6 +222,7 @@ export default {
     { name: 'Random DAG', text: () => randomGraph({ V: 8, dag: true }) },
   ],
   notes: {
+    about: 'Puts the vertices of a digraph in an order where every edge points forward, as when some tasks have to be done before others. That is possible only without cycles.',
     facts: [
       ['Time', 'O(V + E).'],
       ['Extra memory', 'O(V).'],

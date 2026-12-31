@@ -228,6 +228,8 @@ export default {
     { name: 'Random strings', text: letters },
   ],
   notes: {
+    title: 'Most-significant-digit-first (MSD) string sort',
+    about: 'Puts strings in order without comparing them as a whole. It groups them by their first character, and then sorts each group by the next one.',
     facts: [
       ['Time', 'Between 8n + 3R and about 7wn + 3wR array accesses, for n strings of average length w. For random strings, it reads only about n log n / log R characters.'],
       ['Extra memory', 'O(n + R × depth), because every level of the recursion has its own count array.'],
@@ -240,6 +242,7 @@ export default {
       'Every call scans 258 counters, even to sort two strings. That is why the cutoff matters so much here.',
       'Equal strings are the slow case, because every character of them has to be read.',
       'This page starts with CUTOFF at 0 so that you can see the counting. With the real value of 15, every demo here would go straight to insertion sort.',
+      'LSD string sort starts from the other end. It is simpler, but the strings need the same length, and it always reads all of them. 3-way string quicksort also starts from the front, but needs no counters and no second array.',
     ],
   },
 };

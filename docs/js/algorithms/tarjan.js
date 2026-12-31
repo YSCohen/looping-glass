@@ -195,6 +195,8 @@ export default {
   legend: [['dim', 'not visited'], ['ex', 'current'], ['', 'on the stack, with its low value'], ['cmp', 'being looked at'], ['done', 'finished, with its component #']],
   input: sccInput, demos: sccDemos,
   notes: {
+    title: 'Tarjan\'s strong components algorithm',
+    about: 'Splits a digraph into strong components. Two vertices are in the same one if each can be reached from the other. It does this with one depth-first search.',
     facts: [
       ['Time', 'O(V + E), with a single depth-first search.'],
       ['Extra memory', 'O(V).'],

@@ -399,6 +399,7 @@ export default {
     } },
   ],
   notes: {
+    about: 'Stores items in a chain of nodes, where each node holds an item and a link to the next node. The page shows how items are added, removed and found.',
     facts: [
       ['addFirst, removeFirst', 'O(1).'],
       ['Everything else', 'O(n), because the only way to reach a node is to follow the links from the beginning.'],

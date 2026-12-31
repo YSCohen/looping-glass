@@ -196,6 +196,8 @@ export default {
   views: { Both: [view, table], Graph: [view], Arrays: [table] },
   legend: [['dim', 'not reached'], ['', 'on the queue'], ['ex', 'current'], ['cmp', 'being looked at'], ['done', 'in the tree']],
   notes: {
+    title: 'Prim\'s minimum spanning tree algorithm (eager version)',
+    about: 'Connects all the vertices of a graph with the smallest possible total weight. It grows one tree, always adding the lightest edge that leads out of it. For each vertex outside the tree, it keeps only the best edge.',
     facts: [
       ['Time', 'O(E log V), with a binary heap as the queue.'],
       ['Extra memory', 'O(V), because the queue holds vertices and not edges.'],
@@ -205,6 +207,7 @@ export default {
       'The code is almost the same as in Dijkstra\'s algorithm. The difference is the key: here it is the weight of one edge, and there it is the length of a whole path.',
       'Changing a key needs an indexed priority queue, which has its own page.',
       'Lazy Prim keeps edges that have become useless. This version replaces them at once.',
+      'Kruskal\'s algorithm finds a tree of the same weight by going through all the edges in order, joining many small trees instead of growing one.',
     ],
   },
 };

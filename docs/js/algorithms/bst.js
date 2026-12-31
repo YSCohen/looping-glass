@@ -331,6 +331,7 @@ export default {
     { name: 'Random operations', text: random },
   ],
   notes: {
+    about: 'Stores keys with values, and finds, adds and deletes them by key. Each step down the tree compares two keys and goes left or right.',
     facts: [
       ['get, put', 'O(h), where h is the height of the tree. About 1.39 lg n compares on average, if the keys come in random order. n in the worst case.'],
       ['delete', 'O(h), but after many deletions the tree tends to become unbalanced, with a height of about √n.'],
@@ -342,6 +343,7 @@ export default {
       'A new key always goes at the bottom, exactly where a search for it would have ended.',
       'A key with two children is replaced by its successor. The successor has no left child, so it is easy to take out.',
       'algs4 always uses the successor, and never the next smaller key. That is why many deletions make the tree lopsided.',
+      'A red-black tree does the same but keeps itself balanced, so it can\'t get tall and thin. A hash table is usually faster, but doesn\'t keep the keys in order.',
     ],
   },
 };

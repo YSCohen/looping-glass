@@ -305,6 +305,8 @@ export default {
     { name: 'Random digraph', text: () => randomGraph({ V: 8, extra: 7, weighted: true }), opts: { s: 0 } },
   ],
   notes: {
+    title: 'Bellman–Ford shortest paths algorithm',
+    about: 'Finds the shortest path from a source vertex to every other vertex, even when some edges have negative weights. If there is a negative cycle that makes this impossible, it finds the cycle.',
     facts: [
       ['Time', 'O(E + V) in typical cases, and O(EV) in the worst case.'],
       ['Extra memory', 'O(V).'],
@@ -316,6 +318,7 @@ export default {
       'With a negative cycle, the distances around it would keep improving forever. That is why the algorithm has to check for one.',
       'The check only looks at `edgeTo[]`, which has at most one edge per vertex. That makes it cheap.',
       'A negative cycle that the source can\'t reach does no harm, and the algorithm doesn\'t notice it.',
+      'Without cycles, going through the vertices in topological order also handles negative weights, and looks at each edge only once.',
     ],
   },
 };

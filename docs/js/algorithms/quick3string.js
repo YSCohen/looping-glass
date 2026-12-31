@@ -198,6 +198,7 @@ export default {
     { name: 'Random strings', text: letters },
   ],
   notes: {
+    about: 'Puts strings in order. It splits them into three groups by one character: smaller than the pivot\'s, equal, and larger. Only the group in the middle moves on to the next character.',
     facts: [
       ['Time', 'About 1.39 n log₂ n + (W + 1) n characters read on average, for n strings of length up to W.'],
       ['Extra memory', 'O(log n + W) on average, for the call stack.'],
@@ -209,6 +210,7 @@ export default {
       'A string that ends counts as −1, which sorts before every character. That puts `sea` before `seashells`.',
       'Each partition is a node of a ternary search trie. Red links go to smaller characters, blue links to larger ones, and middle links to the next character. A heavy ring ends a string, and a dashed node is a character the sort never had to partition on.',
       'This page starts with CUTOFF at 0 so that you can see the partitioning. With the real value of 15, every demo here would go straight to insertion sort.',
+      'MSD string sort splits into one group for every possible character, which takes a second array and many counters. Ordinary quicksort compares whole strings, so it reads the characters they share again and again.',
     ],
   },
 };

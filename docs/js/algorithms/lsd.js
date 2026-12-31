@@ -163,6 +163,8 @@ export default {
     { name: 'Random words', text: () => Array.from({ length: 12 }, () => Array.from({ length: 4 }, () => 'abcde'[Math.floor(Math.random() * 5)]).join('')).join(' ') },
   ],
   notes: {
+    title: 'Least-significant-digit-first (LSD) string sort',
+    about: 'Puts strings of the same length in order without comparing them. It sorts them by their last character, then by the one before it, and so on up to the first.',
     facts: [
       ['Time', 'O(w (n + R)) for n strings of length w over R characters. It is the same for every input of that size.'],
       ['Extra memory', 'O(n + R).'],

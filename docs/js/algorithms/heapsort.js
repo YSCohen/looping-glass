@@ -242,6 +242,7 @@ export default {
     { name: 'Random letters', text: () => randomLetters(15) },
   ],
   notes: {
+    about: 'Puts an array in order. It first turns the array into a heap with the largest key on top, and then moves the largest key to the end again and again.',
     facts: [
       ['Time', 'O(n log n), even in the worst case. At most 2n log₂ n compares.'],
       ['Extra memory', 'O(1). It sorts in place.'],
@@ -252,6 +253,7 @@ export default {
       'During sortdown, the key moved to the root came from the bottom, so it usually sinks almost all the way back down.',
       'With all keys equal, less is never true, so nothing sinks and every sink stops after its first check.',
       'Positions are numbered from 1 so that the children of k are 2k and 2k+1. Only less and exch subtract 1 to reach the Java array.',
+      'Mergesort has the same guarantee of about n log n steps, but needs a second array. Quicksort needs little extra space, but has a slow worst case. Heapsort avoids both problems, though in practice it is usually slower than quicksort.',
     ],
   },
 };
