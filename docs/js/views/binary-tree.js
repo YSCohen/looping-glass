@@ -4,14 +4,24 @@ import { canvas, el, keyed } from './svg.js';
 export const binaryTreeView = () => host => {
   const c = canvas(host, 'The binary search tree');
   host.classList.add('v-tree');
+  let drawn = [], made = 0;
   return ({ tree: s }) => {
     const [W, H] = c.size(), top = 26;
     const cw = Math.min(56, (W - 24) / Math.max(1, s.cols)), left = (W - cw * s.cols) / 2;
     const gap = Math.min(72, (H - top - 8) / Math.max(1, s.rows)), r = Math.max(8, Math.min(20, cw - 3, gap / 2 - 3));
     const at = n => [left + (n.col + .5) * cw, top + r / 2 + n.row * gap];
-    const node = new Map(s.items.map(n => [n.id, n])), used = new Set(), root = s.items.find(n => n.row === 0);
-    // A link is followed by its lower end, so that it moves along with that node.
-    const links = s.links.map(l => { const key = used.has(l.b) ? `${l.a}-${l.b}` : `to${l.b}`; used.add(l.b); return { ...l, key }; });
+    const node = new Map(s.items.map(n => [n.id, n])), root = s.items.find(n => n.row === 0);
+    // Each link takes over a line from the last drawing: the one between the same two nodes, or else
+    // the one from the same side of the upper node, or else the one to the same lower node.
+    const links = s.links.map(l => ({ ...l })), free = new Set(drawn);
+    for (const same of [(l, o) => l.a === o.a && l.b === o.b, (l, o) => l.a === o.a && l.side === o.side, (l, o) => l.b === o.b]) {
+      for (const l of links) {
+        const o = l.key ? null : [...free].find(o => same(l, o));
+        if (o) { l.key = o.key; free.delete(o); }
+      }
+    }
+    for (const l of links) l.key ??= 'link' + made++;
+    drawn = [...links];
     if (root?.red) links.push({ key: 'stub', stub: true, cls: 'red' });
     const names = Object.groupBy(Object.keys(s.ptr), p => s.ptr[p]);
     keyed(c.back, [...links, ...Object.entries(names).map(([id, p]) => ({ key: 'ptr' + id, id: +id, p }))], it => el(it.p ? 'text' : 'path'), (e, it) => {
