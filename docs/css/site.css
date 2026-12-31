@@ -150,6 +150,9 @@ main > section { display: flex; flex-direction: column; min-height: 0; padding: 
 #stage .item .part { stroke: #141414; }
 #stage .item .dot, #stage .item.dim .dot, #stage .item.ex .dot, #stage .item.cmp .dot { fill: #141414; stroke: none; }
 #stage .item.dim .part { stroke: var(--mute); }
+#stage .item.done .part { stroke: #fff; }
+#stage .item.done .dot { fill: #fff; }
+.legend i.hot { background: var(--or); border-color: var(--or); height: 4px; border-radius: 0; }
 .legend i.red { background: var(--red); border-color: var(--red); height: 4px; border-radius: 0; }
 #stage path.tree { stroke: var(--ink); stroke-width: 3.5; }
 #stage path.best { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 7 5; }

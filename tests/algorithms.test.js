@@ -36,6 +36,11 @@ import heapPQ from '../docs/js/algorithms/heap-pq.js';
 import bst from '../docs/js/algorithms/bst.js';
 import bstOrdered from '../docs/js/algorithms/bst-ordered.js';
 import redBlack from '../docs/js/algorithms/red-black.js';
+import linkedList, { replay as replayList } from '../docs/js/algorithms/linked-list.js';
+import reverseList from '../docs/js/algorithms/reverse-list.js';
+import swapNodes from '../docs/js/algorithms/swap-nodes.js';
+import twoPointers from '../docs/js/algorithms/two-pointers.js';
+import sortStack from '../docs/js/algorithms/sort-stack.js';
 
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const int = n => Math.floor(Math.random() * n);
@@ -181,7 +186,34 @@ function ordered({ start, ops }, { results }) {
   })[op]()));
 }
 
+// Items of a drawn list, following the links from the variable `from`.
+function follow({ nodes, ptr }, from = 'first') {
+  const at = new Map(nodes.map(x => [x.id, x])), out = [];
+  for (let id = ptr[from]; id !== null; id = at.get(id).next) { assert.ok(at.has(id) && out.length < nodes.length, 'broken list'); out.push(at.get(id).k); }
+  assert.equal(out.length, nodes.length);
+  return out;
+}
+const items = max => () => numbers(1 + int(max), 100);
+
 const all = [
+  { alg: linkedList, check: (input, s) => { const { l, out } = replayList(input); assert.deepEqual(follow(s.list), l); assert.deepEqual(s.results, out); }, random: () => {
+    const lines = [`list ${letters(int(9), 6).join(' ')}`], [a, b] = [() => letters(1, 6), () => letters(1, 6)];
+    let n = lines[0].split(' ').filter(Boolean).length - 1;
+    for (let i = 0; i < 1 + int(8); i++) {
+      const op = int(7);
+      if (op < 3 && n < 10) { n++; lines.push([`addFirst ${a()}`, `addLast ${a()}`, `addAfter ${a()} ${b()}`][op]); }
+      else if ((op === 3 || op === 4) && n > 0 && !lines.some(l => /^(addAfter|remove) /.test(l))) { n--; lines.push(['removeFirst', 'removeLast'][op - 3]); }
+      else lines.push(`${int(2) ? 'remove' : 'contains'} ${a()}`);
+    }
+    return lines.join('\n');
+  }, bad: ['', 'list A', 'add A', 'addFirst', 'addAfter A', 'removeFirst', 'list A\nremoveLast\nremoveLast', 'addFirst toolong', 'addFirst A\nlist B', 'list 1 2 3 4 5 6 7 8 9 10\naddLast 11'] },
+  { alg: reverseList, check: (input, s) => { assert.deepEqual(follow(s.list), [...input].reverse()); assert.deepEqual(s.list.nodes.map(x => x.k), [...input].reverse()); }, random: items(10), bad: ['', 'toolong', numbers(11, 9)] },
+  { alg: swapNodes, check: ({ items, x, y }, s) => assert.deepEqual(follow(s.list), items.map(k => k === x ? y : k === y ? x : k)), random: () => {
+    const n = 2 + int(8), l = Array.from({ length: n }, (_, i) => i), i = int(n);
+    return `${l.join(' ')}\n${i} ${(i + 1 + int(n - 1)) % n}`;
+  }, bad: ['', 'A', 'A B', 'A B\nA', 'A B\nA A', 'A B\nA C', 'A A B\nA B', 'A B\nA B\nC'] },
+  { alg: twoPointers, check: (input, s, { find }) => assert.equal(s.answer, input[find === 'middle' ? Math.floor((input.length - 1) / 2) : input.length - 1 - find] ?? null), random: items(10), bad: ['', 'toolong', numbers(11, 9)] },
+  { alg: sortStack, check: sorted, random: () => numbers(2 + int(7), 30), bad: ['', '1', '1 a', '1 -2', numbers(9, 5)] },
   { alg: heapPQ, check: (ops, s, { min }) => {
     const { on, out } = replay(ops, l => { const x = l.sort(compare).at(min ? 0 : -1); l.splice(l.indexOf(x), 1); return x; });
     assert.deepEqual(s.out, out);
@@ -304,7 +336,7 @@ for (const { alg, check, random } of all.filter(x => x.alg.actions)) {
       for (let i = 1; i <= count; i++) assert.ok(started.has(i), `operation ${i} has no steps`);
       for (const [op, names] of Object.entries(pick(alg.actions.ops, opts))) {
         const keep = 1 + int(count), number = /^\d/.test(text.replace(/^(tree|\w+ \d+|\w+) /, ''));
-        const args = names.map(x => /key/.test(x) && !number ? String.fromCharCode(65 + int(16)) : String(int(8)));
+        const args = names.map(x => /key|item/.test(x) && !number ? String.fromCharCode(65 + int(16)) : String(int(8)));
         let longer;
         try { longer = extend(alg, text, keep, names, op, args); } catch (e) { assert.equal(e.constructor, Error); assert.ok(e.message.length > 10); continue; }
         done++;
