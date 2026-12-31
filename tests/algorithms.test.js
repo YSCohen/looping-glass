@@ -60,6 +60,14 @@ import nfa from '../docs/js/algorithms/nfa.js';
 import huffman from '../docs/js/algorithms/huffman.js';
 import lzw from '../docs/js/algorithms/lzw.js';
 import suffixArray from '../docs/js/algorithms/suffix-array.js';
+import btree from '../docs/js/algorithms/btree.js';
+import avl from '../docs/js/algorithms/avl.js';
+import fenwick from '../docs/js/algorithms/fenwick.js';
+import segmentTree from '../docs/js/algorithms/segment-tree.js';
+import binomialHeap from '../docs/js/algorithms/binomial-heap.js';
+import fibonacciHeap from '../docs/js/algorithms/fibonacci-heap.js';
+import grahamScan from '../docs/js/algorithms/graham-scan.js';
+import closestPair from '../docs/js/algorithms/closest-pair.js';
 import { randomBipartite } from '../docs/js/graphs.js';
 
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
@@ -276,6 +284,10 @@ const randomRegexp = () => {
   return re;
 };
 
+// A small range makes equal points, and several on one line, likely.
+const somePoints = () => { const w = [2, 4, 8, 60][int(4)]; return Array.from({ length: 2 + int(15) }, () => `${int(w)} ${int(w)}`).join('\n'); };
+const badPoints = ['', '1 2', '1 2\n3', '1 2\n3 x', '1 2\n3 4 5', '1 2\n5000 1', Array(17).fill('1 1').join('\n')];
+
 const all = [
   { alg: americanFlag, check: sorted, random: () => words(2 + int(15), 4), bad: ['', 'A', 'waytoolongforthis B', words(17)] },
   { alg: trie, check: spelled, random: randomTrie(true), bad: badTries },
@@ -421,8 +433,101 @@ const all = [
   ...[kruskal, lazyPrim, prim].map(alg => ({ alg, check: spanning, random: () => plainGraph(false, true), bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n1 0 2', '2\n1\n0 5 1', '0 40 1'] })),
   { alg: acyclicSP, check: (g, s, o) => { if (cyclic(g)) assert.equal(s.phase, 'Error'); else if (o.long) shortest({ ...g, E: g.E.map(e => ({ ...e, weight: -e.weight })) }, { dist: s.dist.map(d => -d) }, o); else shortest(g, s, o); }, random: () => plainGraph(true, true), bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1'] },
   { alg: dijkstra, check: shortest, random: randomGraph, bad: ['', '5', '0 1', '0 1 x', '0 0 1', '0 1 1\n0 1 2', '2\n1\n0 5 1', '0 40 1', '0 1 1\n1 0 -2'] },
+  { alg: btree, check: ({ start, ops }, s, { M }) => {
+    const map = started(start), got = [], { nodes, links } = s.btree, at = id => nodes.find(x => x.id === id);
+    for (const { op, args: [k, v] } of ops) if (op === 'put') map.set(k, v); else got.push(String(map.get(k) ?? null));
+    assert.deepEqual(s.results, got);
+    const roots = nodes.filter(x => !links.some(l => l.b === x.id)), found = [];
+    assert.equal(roots.length, 1);
+    (function walk(x, lo, hi) {
+      assert.ok(x.cells.length < M && (x === roots[0] || x.cells.length >= M / 2), 'node size');
+      const kids = links.filter(l => l.a === x.id);
+      if (!kids.length) {
+        assert.equal(x.row, s.height);
+        x.cells.forEach(c => { assert.ok((lo === null || compare(c.k, lo) >= 0) && (hi === null || compare(c.k, hi) < 0), 'wrong range'); found.push([c.k, c.sub]); });
+        return;
+      }
+      assert.equal(kids.length, x.cells.length);
+      x.cells.forEach((c, i) => walk(at(kids.find(l => l.i === i).b), i ? c.k : lo, x.cells[i + 1]?.k ?? hi));
+    })(roots[0], null, null);
+    assert.deepEqual(found, [...map].map(([k, v]) => [k, String(v)]).sort((a, b) => compare(a[0], b[0])));
+    assert.equal(s.n, map.size);
+  }, random: () => {
+    const c = [...new Set(letters(int(24)))], k = int(c.length + 1), lines = k ? [`tree ${c.slice(0, k).join(' ')}`] : [];
+    return [...lines, ...c.slice(k).map(x => `put ${x} ${int(50)}`), ...letters(1 + int(3)).map(x => `get ${x}`)].join('\n');
+  }, bad: ['', 'tree A B', 'put A', 'get', 'put A 1\nput A 2', 'tree A B\nput A 1', 'put A 1\ntree B', 'delete A'] },
+  { alg: avl, check: ({ start, ops }, s) => {
+    const map = started(start), got = [];
+    let val = start.length;
+    for (const { op, args: [k] } of ops) if (op === 'put') map.set(k, val++); else map.delete(k);
+    (function walk(x) {
+      if (!x) return [0, -1];
+      const [ls, lh] = walk(x.left);
+      got.push([x.k, x.val]);
+      const [rs, rh] = walk(x.right);
+      assert.ok(Math.abs(lh - rh) <= 1, 'not balanced');
+      assert.equal(x.height, 1 + Math.max(lh, rh));
+      assert.equal(x.size, 1 + ls + rs);
+      return [x.size, x.height];
+    })(s.root);
+    assert.deepEqual(got.map(x => [x[0], String(x[1])]), [...map].map(x => [x[0], String(x[1])]).sort((a, b) => compare(a[0], b[0])));
+  }, random: () => [`tree ${letters(1 + int(16)).join(' ')}`, ...letters(1 + int(12)).map(k => `${int(5) < 2 ? 'put' : 'delete'} ${k}`)].join('\n'), bad: ['', 'tree A B', 'put', 'put toolong', 'put A\ntree B', 'get A'] },
+  { alg: fenwick, check: ({ start, ops }, s) => {
+    const a = [...start], got = [];
+    for (const { op, args: [x, y] } of ops) if (op === 'rsq') got.push(a.slice(x - 1, y).reduce((p, q) => p + q, 0)); else a[x - 1] += y;
+    assert.deepEqual(s.results, got);
+    for (let i = 1; i <= a.length; i++) assert.equal(s.array[i], a.slice(i - (i & -i), i).reduce((p, q) => p + q, 0));
+  }, random: () => {
+    const n = 2 + int(15);
+    return [`array ${numbers(n, 100)}`, ...Array.from({ length: 1 + int(5) }, () => { const a = 1 + int(n); return int(2) ? `rsq ${a} ${a + int(n - a + 1)}` : `update ${a} ${int(60) - 30}`; })].join('\n');
+  }, bad: ['', 'array 1 2 3', 'array 1\nrsq 1 1', 'rsq 1 2', 'array 1 2\nrsq 0 1', 'array 1 2\nrsq 1 3', 'array 1 2\nrsq 2 1', 'array 1 2\nupdate 3 1', 'array 1 2\nupdate 1 x', 'array 1 x\nrsq 1 1', `array ${numbers(17, 9)}\nrsq 1 1`] },
+  { alg: segmentTree, check: ({ start, ops }, s) => {
+    const a = [...start], got = [];
+    for (const { op, args: [x, y, v] } of ops) if (op === 'update') a.fill(v, x, y + 1); else got.push(op === 'rsq' ? a.slice(x, y + 1).reduce((p, q) => p + q, 0) : Math.min(...a.slice(x, y + 1)));
+    assert.deepEqual(s.results, got);
+    (function walk(v) {
+      const x = s.heap[v], part = a.slice(x.from, x.to + 1);
+      assert.equal(x.sum, part.reduce((p, q) => p + q, 0));
+      assert.equal(x.min, Math.min(...part));
+      if (x.from < x.to && x.pending === null) { walk(2 * v); walk(2 * v + 1); }
+    })(1);
+  }, random: () => {
+    const n = 2 + int(15), range = () => { const a = int(n); return `${a} ${a + int(n - a)}`; };
+    return [`array ${numbers(n, 100)}`, ...Array.from({ length: 1 + int(6) }, () => [`rsq ${range()}`, `rMinQ ${range()}`, `update ${range()} ${int(60) - 30}`][int(3)])].join('\n');
+  }, bad: ['', 'array 1 2 3', 'array 1\nrsq 0 0', 'array 1 2\nrsq 0 2', 'array 1 2\nrsq 1 0', 'array 1 2\nupdate 0 1', 'array 1 2\nupdate 0 1 x', 'array 1 2\nmax 0 1'] },
+  ...[binomialHeap, fibonacciHeap].map(alg => ({ alg, check: (ops, s) => {
+    const { on, out } = replay(ops, l => l.splice(l.indexOf([...l].sort(compare)[0]), 1)[0]), keys = [];
+    assert.deepEqual(s.out, out);
+    (function walk(list, parent) {
+      for (const x of list) {
+        keys.push(x.k);
+        if (parent) assert.ok(compare(parent.k, x.k) <= 0, 'heap order');
+        assert.equal(x.kids.length, x.order);
+        assert.deepEqual(x.kids.map(y => y.order).sort(), x.kids.map((_, i) => i), 'orders of the children');
+        walk(x.kids, x);
+      }
+    })(s.forest);
+    assert.deepEqual(keys.sort(compare), on.sort(compare));
+    const orders = s.forest.map(x => x.order);
+    if (alg === binomialHeap) orders.forEach((x, i) => assert.ok(!i || orders[i - 1] < x, 'orders of the trees'));
+    else if (on.length) assert.equal(s.min, on.sort(compare)[0]);
+  }, random: inOut(15), bad: badInOut })),
+  { alg: grahamScan, check: (pts, s) => {
+    const h = s.hull, m = h.length, side = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    for (const p of h) assert.ok(pts.some(q => q.x === p.x && q.y === p.y));
+    if (m > 2) h.forEach((a, i) => { const b = h[(i + 1) % m]; assert.ok(side(a, b, h[(i + 2) % m]) > 0, 'not a left turn'); for (const p of pts) assert.ok(side(a, b, p) >= 0, 'outside'); });
+    else if (m === 2) for (const p of pts) { assert.ok(side(h[0], h[1], p) === 0); assert.ok((p.x - h[0].x) * (p.x - h[1].x) + (p.y - h[0].y) * (p.y - h[1].y) <= 0, 'outside'); }
+    else assert.ok(m === 1 && pts.every(p => p.x === h[0].x && p.y === h[0].y));
+  }, random: somePoints, bad: badPoints },
+  { alg: closestPair, check: (pts, s) => {
+    close(s.distance, Math.min(...pts.flatMap((p, i) => pts.slice(0, i).map(q => Math.hypot(p.x - q.x, p.y - q.y)))));
+    const [p, q] = s.best.map(i => s.plane.pts[i]);
+    close(s.distance, Math.hypot(p.x - q.x, p.y - q.y));
+  }, random: somePoints, bad: badPoints },
 ];
 
+// Without spacing, comments and blank lines, for the originals that use tabs or have long comments in the middle.
+const bare = src => '\n' + src.replace(/^[ \t]*\/\*[^]*?\*\//gm, '').split('\n').map(l => l.trim().replace(/\s+/g, ' ')).filter(l => l && !l.startsWith('//')).join('\n') + '\n';
 const subsets = xs => xs.reduce((r, x) => r.concat(r.map(s => [...s, x])), [[]]);
 const blocks = src => src.split(/\n\s*\n/).map(b => b.split('\n').map(l => l.trimEnd()).filter(Boolean)).filter(b => b.length);
 const settings = (alg, input) => (alg.options ?? []).reduce((r, o) => r.flatMap(x => choices(o, input).map(([v]) => ({ ...x, [o.key]: v }))), [{}]);
@@ -437,8 +542,13 @@ for (const { alg, check, random, bad } of all) {
       const files = [pick(alg.file, opts)].flat(), file = files[0];
       assert.ok(pick(alg.source, opts).endsWith(file + '.html'));
       const original = '\n' + files.map(f => readFileSync(new URL(`../reference/algs4/${f}`, import.meta.url), 'utf8')).join('\n').replace(/\r/g, '').replace(/[ \t]+$/gm, '');
-      for (const b of blocks(listing(pick(alg.java, opts)).map(l => l.text).join('\n')).filter(b => !/^\/\/ \w+\.java$/.test(b)))
-        assert.ok(original.includes('\n' + b.map(l => '    ' + l).join('\n') + '\n'), `not in ${file}:\n${b.join('\n')}`);
+      let java = listing(pick(alg.java, opts)).map(l => l.text).join('\n');
+      for (const [ours, theirs] of alg.fixes ?? []) { // lines where the original has a bug
+        assert.ok(java.includes(ours), `no line to fix: ${ours}`);
+        java = java.replace(ours, theirs);
+      }
+      for (const b of blocks(java).filter(b => !/^\/\/ \w+\.java$/.test(b)))
+        assert.ok(original.includes('\n' + b.map(l => '    ' + l).join('\n') + '\n') || bare(original).includes(bare(b.join('\n'))), `not in ${file}:\n${b.join('\n')}`);
     }
   });
 

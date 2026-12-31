@@ -166,6 +166,16 @@ main > section { display: flex; flex-direction: column; min-height: 0; padding: 
 .v-suffixes tr.cmp td { box-shadow: inset 0 2px 0 var(--or), inset 0 -2px 0 var(--or); }
 .v-suffixes tr.ex td { background: var(--or); color: #141414; }
 
+/* B-trees, ranges and points */
+#stage .bnode { fill: var(--mute); transition: x .3s ease, y .3s ease; }
+#stage .bnode.cmp, #stage .bnode.ex { fill: var(--or); }
+#stage .item .corner { font-size: 9.5px; font-weight: 400; text-anchor: start; }
+#stage .item.value rect { stroke: none; }
+#stage .item.value:not(.ex, .cmp) rect { fill: var(--dim); }
+#stage .item.value:not(.ex, .cmp) text { fill: var(--ink); }
+#stage .zone { fill: var(--bg); opacity: .55; }
+#stage .zone.strip { fill: var(--or); opacity: .22; }
+
 /* Graphs and forests */
 #stage path.blue { stroke: var(--blue); stroke-width: 3; }
 #stage path.blue.hot { stroke-width: 6; stroke: var(--blue); }
@@ -295,6 +305,8 @@ p.about { max-width: 72ch; margin-bottom: 14px; }
   #stage.side:has(> .beside) { height: 520px; }
   #code { flex: none; height: 270px; }
   .v-table table { font-size: 11px; }
+  .v-table tr:has(.bits) { display: none; } /* binary numbers don't fit */
+  .v-table table:has(.bits) td { min-width: 0; }
   .v-table th:first-child { width: 72px; font-size: 12px; }
   .play { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); z-index: 3; }
   #msg { font-size: 15px; min-height: 4.05em; }

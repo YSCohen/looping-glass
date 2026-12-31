@@ -1,3 +1,4 @@
+import { heapActions, randomInOut } from '../heap.js';
 import { compare } from '../keys.js';
 import { parseInOut } from '../ops.js';
 import { heapTreeView } from '../views/heap-tree.js';
@@ -290,11 +291,6 @@ function run(ops, t, o) {
 const file = o => `${names(o).M}PQ.java`;
 const tree = heapTreeView(), strip = stripView();
 const pq = arrayView({ name: 'pq[]', above: i => i, from: s => s.pq }), temp = arrayView({ name: 'temp', above: i => i, from: s => s.temp });
-const random = () => {
-  const out = [], r = n => Math.floor(Math.random() * n);
-  for (let n = 0, i = 0; i < 16; i++) if (n > 2 && (n === 15 || r(3) === 0)) { out.push('-'); n--; } else { out.push(String.fromCharCode(65 + r(26))); n++; }
-  return out.join(' ');
-};
 
 export default {
   title: 'Heap priority queue',
@@ -304,12 +300,7 @@ export default {
   java, pseudo, help, run,
   parse: text => parseInOut(text, { max: 15, what: 'queue', numbers: true }),
   options: [{ key: 'min', label: 'Removes the', choices: [[false, 'largest key (MaxPQ)'], [true, 'smallest key (MinPQ)']] }],
-  actions: {
-    ops: o => ({ insert: ['key'], [`del${names(o).M}`]: [] }),
-    split: text => ({ head: [], ops: text.trim().split(/[\s,]+/) }),
-    join: ' ',
-    write: (op, args) => args[0] ?? '-',
-  },
+  actions: { ...heapActions, ops: o => ({ insert: ['key'], [`del${names(o).M}`]: [] }) },
   helpers: { swim: true, sink: true, 'less/greater': false, exch: false, resize: false },
   views: { Both: [tree, pq, temp, strip], Tree: [tree, strip], Array: [pq, temp, strip] },
   legend: [['', 'key'], ['cmp', 'being looked at'], ['ex', 'moving'], ['dim', 'being removed']],
@@ -321,7 +312,7 @@ export default {
     { name: 'Coming out in order', text: 'S O R T E X A - - - - - - -', opts: { min: true } },
     { name: 'Equal keys', text: 'B B A B B A - - -' },
     { name: 'Keeping the 3 largest', text: '12 5 30 8 - 41 - 17 - 3 - 25 -', opts: { min: true } },
-    { name: 'Random', text: random },
+    { name: 'Random', text: randomInOut },
   ],
   notes: {
     about: 'Holds a collection of keys. A key can be added at any time, and the largest one (or the smallest) can be removed at any time. The keys are kept in a binary heap, which is a tree stored in an array.',

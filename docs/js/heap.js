@@ -42,3 +42,16 @@ export function minHeap(compare = (a, b) => a - b) {
     sorted: () => pq.slice(1).sort((a, b) => compare(keys.get(a), keys.get(b))),
   };
 }
+
+// What the pages with an insert and a delMin have in common: "P Q E -" inserts keys, and - removes one.
+export const heapActions = {
+  ops: { insert: ['key'], delMin: [] },
+  split: text => ({ head: [], ops: text.trim().split(/[\s,]+/) }),
+  join: ' ',
+  write: (op, args) => args[0] ?? '-',
+};
+export function randomInOut() {
+  const out = [], r = n => Math.floor(Math.random() * n);
+  for (let n = 0, i = 0; i < 14; i++) if (n > 4 && r(3) === 0) { out.push('-'); n--; } else { out.push(r(50)); n++; }
+  return [...out, '-'].join(' ');
+}
