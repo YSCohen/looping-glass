@@ -271,6 +271,8 @@ main > section { display: flex; flex-direction: column; min-height: 0; padding: 
 #msg b { font-size: 13px; background: var(--ink); color: var(--bg); padding: 2px 7px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; }
 .controls label { margin-left: 8px; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls button { display: grid; place-items: center; }
+.controls svg { width: 16px; height: 16px; fill: currentColor; }
 #play { background: var(--or); border-color: var(--or); color: #141414; min-width: 76px; }
 #pos { flex: 1 1 160px; accent-color: var(--or); height: 34px; margin: 0; }
 #count { font: 13px var(--mono); color: var(--mute); min-width: 9ch; text-align: right; }

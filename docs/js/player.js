@@ -11,6 +11,17 @@ const java = text => text.replace(JAVA, (all, comment, literal, keyword, type) =
   return kind ? `<i class="${kind}">${esc(all)}</i>` : esc(all);
 });
 
+// Playback symbols, as paths in a 16 by 16 box.
+const ICONS = {
+  first: 'M2 2h2.5v12H2zM14 2v12L5.5 8z',
+  prev: 'M10.5 2L12 3.5 7.5 8l4.5 4.5-1.5 1.5-6-6z',
+  play: 'M4 2v12l9.5-6z',
+  pause: 'M3.5 2H7v12H3.5zM9 2h3.5v12H9z',
+  next: 'M5.5 2L4 3.5 8.5 8 4 12.5 5.5 14l6-6z',
+  last: 'M11.5 2H14v12h-2.5zM2 2v12l8.5-6z',
+};
+const control = (id, name) => `<button id="${id}" title="${name}" aria-label="${name}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[id]}"/></svg></button>`;
+
 export function mount(alg) {
   const options = alg.options ?? [];
   document.title = `${alg.title} · Through the Looping-Glass`;
@@ -45,7 +56,7 @@ export function mount(alg) {
   <footer class="play">
     <p id="msg" aria-live="polite"></p>
     <div class="controls">
-      <button id="first">Restart</button><button id="prev">Back</button><button id="play">Play</button><button id="next">Step</button>
+      ${control('first', 'Restart')}${control('prev', 'Back')}${control('play', 'Play')}${control('next', 'Step')}${control('last', 'Skip to end')}
       <input type="range" id="pos" min="0" aria-label="Position in the run"><span id="count"></span>
       <label>Speed <select id="speed"><option value="1600">Slow</option><option value="800" selected>Normal</option><option value="280">Fast</option></select></label>
     </div>
@@ -103,8 +114,9 @@ export function mount(alg) {
     $('pos').value = at;
     $('count').textContent = `${at + 1} / ${shown.length}`;
     $('first').disabled = $('prev').disabled = at === 0;
-    $('next').disabled = at === shown.length - 1;
-    $('play').textContent = timer ? 'Pause' : 'Play';
+    $('next').disabled = $('last').disabled = at === shown.length - 1;
+    $('play').title = $('play').ariaLabel = timer ? 'Pause' : 'Play';
+    $('play').querySelector('path').setAttribute('d', timer ? ICONS.pause : ICONS.play);
   }
 
   function drawView() {
@@ -235,6 +247,7 @@ export function mount(alg) {
   $('first').onclick = () => manual(0);
   $('prev').onclick = () => manual(at - 1);
   $('next').onclick = () => manual(at + 1);
+  $('last').onclick = () => manual(shown.length - 1);
   $('play').onclick = toggle;
   $('pos').oninput = e => manual(+e.target.value);
   $('speed').value = localStorage.getItem('speed') ?? '800';
