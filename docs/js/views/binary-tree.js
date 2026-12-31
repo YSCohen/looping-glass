@@ -21,7 +21,12 @@ export const binaryTreeView = () => host => {
         e.textContent = it.p.join(',');
         return;
       }
-      const [x2, y2] = at(it.stub ? root : node.get(it.b)), [x1, y1] = it.stub ? [x2, y2 - r - 14] : at(node.get(it.a)), d = `M${x1} ${y1}L${x2} ${y2}`;
+      const [x2, y2] = at(it.stub ? root : node.get(it.b)), [x1, y1] = it.stub ? [x2, y2 - r - 14] : at(node.get(it.a));
+      // Halfway through a rotation a link can lead up the page, so it gets an arrowhead.
+      // Other links have one of size 0, so that every path has the same parts and can be animated.
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, up = y2 < y1;
+      const n = up ? Math.min(12, r * .6) : 0, tx = x2 - ux * (up ? r + 2 : 0), ty = y2 - uy * (up ? r + 2 : 0), bx = tx - ux * n, by = ty - uy * n, w = n * .6;
+      const d = `M${x1} ${y1}L${tx} ${ty}M${bx - uy * w} ${by + ux * w}L${tx} ${ty}L${bx + uy * w} ${by - ux * w}`;
       e.setAttribute('d', d);
       e.style.d = `path("${d}")`;
       e.setAttribute('class', it.cls);
