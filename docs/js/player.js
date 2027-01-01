@@ -35,7 +35,6 @@ export function mount(alg) {
     <label>Demo <select id="demo">${alg.demos.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join('')}<option value="own" hidden>Your input</option></select></label>
     ${alg.actions ? '<form id="act" title="Finishes the current operation, then does this one"><select id="op" aria-label="Operation to do next"></select><span id="args"></span><button>Go</button><span id="refused" role="alert"></span></form>' : ''}
     ${options.map(o => `<label>${esc(o.label)} <select data-o="${o.key}"></select></label>`).join('')}
-    ${alg.source ? '<a class="source" target="_blank" rel="noopener"></a>' : '<span class="source">Not from algs4</span>'}
     <a class="github" href="https://github.com/YSCohen/looping-glass" target="_blank" rel="noopener" title="Source on GitHub" aria-label="Source on GitHub"></a>
   </header>
   <main>
@@ -75,6 +74,7 @@ export function mount(alg) {
   </form>
   <section>
     <h2>${esc(alg.notes.title ?? alg.title)}</h2>
+    <p class="source">${alg.source ? '<a target="_blank" rel="noopener"></a>' : 'Not from algs4'}</p>
     <p class="about">${rich(alg.notes.about)}</p>
     <dl>${alg.notes.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${rich(v)}</dd>`).join('')}</dl>
     <ul>${alg.notes.watch.map(w => `<li>${rich(w)}</li>`).join('')}</ul>
@@ -141,7 +141,7 @@ export function mount(alg) {
   function drawCode() {
     all('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
     pinned = null;
-    const file = pick(alg.source, opts), link = document.querySelector('.source');
+    const file = pick(alg.source, opts), link = document.querySelector('.source a');
     if (file) {
       link.href = file;
       link.textContent = `${file.split('/').pop().replace('.html', '')} on algs4 ↗`;

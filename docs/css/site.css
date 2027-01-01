@@ -34,7 +34,7 @@ header .home { font: 700 15px var(--mono); }
 #args input::placeholder { font-family: var(--sans); font-weight: 400; color: var(--mute); }
 #refused { color: light-dark(#b5152b, #ff8a98); font-size: 13px; line-height: 1.2; font-weight: 600; max-width: 260px; }
 #refused:not(:empty) { margin-left: 6px; }
-header .source { margin-left: auto; font-size: 14px; }
+header .github { margin-left: auto; }
 .github { flex: none; width: 20px; height: 20px; background: var(--mute); mask: url(github.svg) center / contain no-repeat; }
 .github:hover, .github:focus-visible { background: var(--ink); }
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); background: var(--stage); }
@@ -292,6 +292,7 @@ textarea { width: 100%; padding: 8px 12px; font: 400 15px/1.5 var(--mono); resiz
 #error { color: light-dark(#b5152b, #ff8a98); font-weight: 600; margin-top: 8px; }
 dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 16px; margin-bottom: 12px; }
 dt { font-weight: 600; }
+.source { font-size: 14px; margin-bottom: 8px; }
 p.about { max-width: 72ch; margin-bottom: 14px; }
 .below ul { padding-left: 18px; max-width: 72ch; }
 .below li { margin-bottom: 6px; }
@@ -320,7 +321,6 @@ p.about { max-width: 72ch; margin-bottom: 14px; }
   .v-table th:first-child { width: 72px; font-size: 12px; }
   .play { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); z-index: 3; }
   #msg { font-size: 15px; min-height: 4.05em; }
-  header .source { margin-left: 0; }
   header { position: relative; padding-right: 52px; }
   header .github { position: absolute; top: 12px; right: 20px; }
   .controls button { padding: 0 10px; }
