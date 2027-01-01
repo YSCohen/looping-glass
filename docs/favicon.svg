@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- a tree half way through a mirror: red outside, white inside -->
+  <clipPath id="mirror"><path d="M16 0H26A6 6 0 0 1 32 6V26A6 6 0 0 1 26 32H16Z"/></clipPath>
+  <g fill="#c2253a">
+    <path d="M6 24L16 8L26 24" fill="none" stroke="#c2253a" stroke-width="3"/>
+    <circle cx="16" cy="8" r="5.5"/><circle cx="6" cy="24" r="5.5"/>
+  </g>
+  <path d="M16 0H26A6 6 0 0 1 32 6V26A6 6 0 0 1 26 32H16Z" fill="#2f5cb8"/>
+  <g fill="#fff" clip-path="url(#mirror)">
+    <path d="M6 24L16 8L26 24" fill="none" stroke="#fff" stroke-width="3"/>
+    <circle cx="16" cy="8" r="5.5"/><circle cx="25.5" cy="24" r="5"/>
+  </g>
+</svg>
