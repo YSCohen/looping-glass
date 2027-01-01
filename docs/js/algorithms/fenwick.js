@@ -49,17 +49,17 @@ update(ind, value): //@upd
         add the last 1 bit of ind to ind //@upd.ind
 `;
 const help = {
-  'rsq': 'Returns the sum of positions 1 to ind. The name stands for range sum query.',
+  'rsq': 'Returns the sum of positions 1 to `ind`. The name stands for range sum query.',
   'rsq.assert': 'A sanity check. Positions start at 1.',
   'rsq.sum': 'Nothing has been added yet.',
   'rsq.while': 'Go on until there is nothing left to cover.',
-  'rsq.add': 'array[ind] is the sum of the positions that end at ind. Its length is the last 1 bit of ind.',
-  'rsq.ind': 'ind & (-ind) is the last 1 bit of ind. Taking it away leads to the position just before this range.',
-  'rsq.return': 'The ranges covered everything from 1 to ind.',
-  'range': 'Returns the sum of positions a to b.',
+  'rsq.add': '`array[ind]` is the sum of the positions that end at `ind`. Its length is the last 1 bit of `ind`.',
+  'rsq.ind': '`ind & (-ind)` is the last 1 bit of `ind`. Taking it away leads to the position just before this range.',
+  'rsq.return': 'The ranges covered everything from 1 to `ind`.',
+  'range': 'Returns the sum of positions `a` to `b`.',
   'range.assert': 'A sanity check on the two positions.',
-  'range.return': 'Everything up to b, without everything before a.',
-  'upd': 'Adds value to position ind.',
+  'range.return': 'Everything up to `b`, without everything before `a`.',
+  'upd': 'Adds `value` to position `ind`.',
   'upd.assert': 'A sanity check. Positions start at 1.',
   'upd.while': 'Go on until the end of the array.',
   'upd.add': 'This range contains the position, so its sum changes too.',
@@ -152,7 +152,7 @@ export default {
     { name: 'Changing a number', text: 'array 3 2 5 1 4 7 0 6 2 8 1 3\nupdate 5 10\nrsq 4 11' },
     { name: 'Building it from zeros', text: 'array 0 0 0 0 0 0 0 0\nupdate 1 3\nupdate 2 2\nupdate 3 5\nupdate 4 1\nupdate 5 4\nupdate 6 7' },
     { name: 'The most and the fewest steps', text: `array ${Array(16).fill(1).join(' ')}\nrsq 1 15\nrsq 1 16\nupdate 1 5\nupdate 16 5` },
-    { name: 'Random', text: () => `${randomArray(12)}\nrsq ${randomRange(1, 12)}\nupdate ${1 + Math.floor(Math.random() * 12)} ${1 + Math.floor(Math.random() * 20)}\nrsq ${randomRange(1, 12)}` },
+    { name: 'Random operations', text: () => `${randomArray(12)}\nrsq ${randomRange(1, 12)}\nupdate ${1 + Math.floor(Math.random() * 12)} ${1 + Math.floor(Math.random() * 20)}\nrsq ${randomRange(1, 12)}` },
   ],
   notes: {
     title: 'Fenwick tree (binary indexed tree)',
@@ -166,7 +166,7 @@ export default {
       'The row of numbers at the bottom is not stored anywhere. The page shows it only to make the sums easy to check.',
       'With an ordinary array, changing a number is quick and adding many up is slow. With an array of running totals, it is the other way around. This is fast at both.',
       'A segment tree can also find the smallest number in a range, and change many numbers at once. It needs more memory, and more code.',
-      'It works for sums because they can be taken away again. The smallest number up to b and the smallest before a don\'t tell the smallest in between.',
+      'It works for sums because they can be taken away again. The smallest number up to `b` and the smallest before `a` don\'t tell the smallest in between.',
     ],
   },
 };

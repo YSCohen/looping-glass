@@ -140,39 +140,39 @@ addResidualFlowTo(vertex, delta): //@add
     if vertex is where the edge ends: flow ← flow + delta //@add.fwd
 `;
 const help = {
-  'ff': 'Finds the largest flow from the source s to the sink t.',
+  'ff': 'Finds the largest flow from the source `s` to the sink `t`.',
   'ff.V': 'The number of vertices.',
-  'ff.s': 'Throws an exception if s is not one of the vertices.',
-  'ff.t': 'Throws an exception if t is not one of the vertices.',
+  'ff.s': 'Throws an exception if `s` is not one of the vertices.',
+  'ff.t': 'Throws an exception if `t` is not one of the vertices.',
   'ff.same': 'The flow has to go somewhere.',
   'ff.value': 'The value of a flow is what arrives at the sink. The network starts empty here, so it is 0.',
   'ff.ok': 'A network can also start with some flow in it, but that flow has to be a valid one.',
-  'while': 'An augmenting path is a path from s to t along which more flow can be sent.',
+  'while': 'An augmenting path is a path from `s` to `t` along which more flow can be sent.',
   'bot': 'Look for the edge on the path with the least room.',
-  'bot.for': 'Follow edgeTo back from t to s.',
+  'bot.for': 'Follow `edgeTo` back from `t` to `s`.',
   'bot.min': 'No more than this can be sent along the whole path.',
   'bot.if': 'This can happen only if every edge on the path has infinite capacity.',
   'bot.throw': 'There is no largest flow.',
-  'aug.for': 'Follow edgeTo back once more.',
+  'aug.for': 'Follow `edgeTo` back once more.',
   'aug': 'Send the flow along this edge. For an edge that is used backward, this takes flow away.',
-  'aug.value': 'More flow arrives at t now.',
+  'aug.value': 'More flow arrives at `t` now.',
   'end': 'No path is left, so the flow is the largest possible.',
-  'bfs': 'Looks for a path from s to t along which more flow can be sent.',
-  'bfs.edge': 'edgeTo[v] is the edge along which v was reached.',
-  'bfs.marked': 'marked[v] says whether more flow can be sent from s to v.',
+  'bfs': 'Looks for a path from `s` to `t` along which more flow can be sent.',
+  'bfs.edge': '`edgeTo[v]` is the edge along which `v` was reached.',
+  'bfs.marked': '`marked[v]` says whether more flow can be sent from `s` to `v`.',
   'bfs.queue': 'Breadth-first search finds a path with the fewest edges.',
   'bfs.start': 'Start at the source.',
   'bfs.s': 'It counts as reached.',
   'bfs.while': 'Stop when the sink has been reached, or when there is nowhere left to go.',
   'bfs.take': 'The vertex that has been waiting the longest.',
-  'bfs.for': 'An edge is in the lists of both its ends, so this includes the edges that arrive at v.',
+  'bfs.for': 'An edge is in the lists of both its ends, so this includes the edges that arrive at `v`.',
   'bfs.w': 'The other end of the edge.',
   'bfs.if': 'Along the edge, there is room if it isn\'t full. Against it, there is room if it has flow that can be taken back.',
   'bfs.new': 'Skip vertices that have already been reached.',
-  'bfs.set': 'Remember how the search got to w.',
-  'bfs.mark': 'w can be reached.',
-  'bfs.add': 'Go on from w later.',
-  'bfs.return': 'If t was reached, edgeTo[] holds the path.',
+  'bfs.set': 'Remember how the search got to `w`.',
+  'bfs.mark': '`w` can be reached.',
+  'bfs.add': 'Go on from `w` later.',
+  'bfs.return': 'If `t` was reached, `edgeTo[]` holds the path.',
   'res': 'How much more flow can be sent toward this end of the edge.',
   'res.back': 'Sending flow backward means taking back what is already there.',
   'res.fwd': 'Forward, there is room up to the capacity.',
@@ -222,7 +222,7 @@ function run(graph, t) {
     while (queue.length && !marked.has(sink)) {
       const v = cur = queue.shift();
       t.set({ v });
-      t.step('bfs.take', `Take ${v} from the queue.`);
+      t.step('bfs.take', `Take ${v} off the queue.`);
       for (const i of adj[v]) {
         const w = other(i, v), r = room(i, w), back = E[i].v === w;
         now = i;

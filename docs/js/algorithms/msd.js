@@ -96,23 +96,23 @@ const help = {
   'main.aux': 'Key-indexed counting needs a second array. It is created once and reused by every call.',
   'main.sort': 'Sort the whole array, starting from character 0.',
   'main.end': 'The array is in ascending order.',
-  'sort': 'Sorts a[lo..hi]. All of these strings already agree on their first d characters.',
-  'sort.cutoff': 'Every call creates and scans a large count array, which is a waste for a few strings. Small subarrays go to insertion sort. The real CUTOFF is 15, which means 16 strings or fewer.',
-  'sort.insertion': 'Finish this subarray with insertion sort, comparing from character d.',
+  'sort': 'Sorts `a[lo..hi]`. All of these strings already agree on their first `d` characters.',
+  'sort.cutoff': 'Every call creates and scans a large count array, which is a waste for a few strings. Small subarrays go to insertion sort. The real `CUTOFF` is 15, which means 16 strings or fewer.',
+  'sort.insertion': 'Finish this subarray with insertion sort, comparing from character `d`.',
   'sort.return': 'This subarray is finished.',
-  'freq.new': 'One counter per possible character, one for strings that have ended, and one extra at the start. R is 256.',
-  'freq.for': 'Look at character d of every string in the subarray.',
-  'freq.char': 'Read character d. It is -1 if the string has already ended.',
-  'freq': 'Count character c in slot c+2. One of the two shifts makes room for -1, and the other makes the next step come out right.',
+  'freq.new': 'One counter per possible character, one for strings that have ended, and one extra at the start. `R` is 256.',
+  'freq.for': 'Look at character `d` of every string in the subarray.',
+  'freq.char': 'Read character `d`. It is −1 if the string has already ended.',
+  'freq': 'Count character `c` in slot `c+2`. One of the two shifts makes room for −1, and the other makes the next step come out right.',
   'sum.for': 'Go through all the counters from left to right.',
-  'sum': 'Running totals. Afterward, count[c+1] is the number of strings whose character is smaller than c, which is where the first c belongs.',
+  'sum': 'Running totals. Afterward, `count[c+1]` is the number of strings whose character is smaller than `c`, which is where the first `c` belongs.',
   'move.for': 'Go through the strings from top to bottom. This order is what makes it stable.',
-  'move.char': 'Read character d again.',
-  'move': 'count[c+1] is the next free position for a string with character c. Use it, then move it on by one.',
+  'move.char': 'Read character `d` again.',
+  'move': '`count[c+1]` is the next free position for a string with character `c`. Use it, then move it on by one.',
   'copy.for': 'Copy the whole subarray.',
-  'copy': 'aux[] is filled from position 0, but the subarray starts at lo.',
+  'copy': '`aux[]` is filled from position 0, but the subarray starts at `lo`.',
   'rec.for': 'One call for each of the 256 characters, even though most of them have no strings.',
-  'rec': 'After the distribution, count[r] is where the strings with character r start, and count[r+1] is where they end. They share that character, so go on to d+1.',
+  'rec': 'After the distribution, `count[r]` is where the strings with character `r` start, and `count[r+1]` is where they end. They share that character, so go on to `d+1`.',
   ...stringHelp,
 };
 
@@ -162,7 +162,7 @@ function run(words, t, { cutoff }) {
       now.placed = true;
       t.set({ i: undefined, c: undefined });
       const [x, y] = now.chars;
-      t.step('sum', `Add up the counters, so that \`count[c+1]\` is where the first string with character c goes. ${name(x)} starts at 0${y === undefined ? '' : `, and ${name(y)} at ${at(y + 1)}`}.`);
+      t.step('sum', `Add up the counters, so that \`count[c+1]\` is where the first string with character \`c\` goes. ${name(x)} starts at 0${y === undefined ? '' : `, and ${name(y)} at ${at(y + 1)}`}.`);
       for (let i = lo; i <= hi; i++) {
         t.set({ i });
         const c = charAt('move.char', i, d), to = at(c + 1);
@@ -217,7 +217,7 @@ export default {
   views: { Both: [a, aux, table], Strings: [a, aux] },
   legend: [['', 'current subarray'], ['U', 'already moved'], ['cmp', 'current'], ['done', 'final place']],
   parse: text => parseKeys(text, { max: 16, len: 12 }).map(String),
-  input: { label: 'Strings to sort', hint: '2 to 16 strings of up to 12 characters, separated by spaces' },
+  input: { label: 'Strings to sort', hint: '2 to 16 strings of up to 12 characters, separated by spaces.' },
   demos: [
     { name: 'Textbook', text: shells },
     { name: 'Insertion sort at the end (CUTOFF 3)', text: shells, opts: { cutoff: 3 } },
@@ -241,7 +241,7 @@ export default {
       'A string that ends counts as −1, which sorts before every character. That puts `sea` before `seashells`.',
       'Every call scans 258 counters, even to sort two strings. That is why the cutoff matters so much here.',
       'Equal strings are the slow case, because every character of them has to be read.',
-      'This page starts with CUTOFF at 0 so that you can see the counting. With the real value of 15, every demo here would go straight to insertion sort.',
+      'This page starts with `CUTOFF` at 0 so that you can see the counting. With the real value of 15, every demo here would go straight to insertion sort.',
       'LSD string sort starts from the other end. It is simpler, but the strings need the same length, and it always reads all of them. 3-way string quicksort also starts from the front, but needs no counters and no second array.',
     ],
   },

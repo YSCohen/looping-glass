@@ -123,13 +123,13 @@ isResidualGraphEdge(v, w): //@res
 `;
 const help = {
   'bm': 'Pairs up as many vertices as possible, using only edges of the graph.',
-  'bm.two': 'BipartiteX gives every vertex one of two colors. This page draws one color on top and the other at the bottom.',
+  'bm.two': '`BipartiteX` gives every vertex one of two colors. This page draws one color on top and the other at the bottom.',
   'bm.if': 'Some edge joins two vertices of the same color.',
   'bm.throw': 'The algorithm works only for bipartite graphs.',
   'bm.V': 'The number of vertices.',
-  'mate': 'mate[v] is the vertex that v is matched with.',
+  'mate': '`mate[v]` is the vertex that `v` is matched with.',
   'mate.for': 'Set up every vertex.',
-  'mate.none': '−1 means that v has no partner.',
+  'mate.none': '−1 means that `v` has no partner.',
   'while': 'An augmenting path begins and ends at vertices without a partner, and every second edge on it is in the matching.',
   't': 'Look for the end of the path.',
   't.for': 'Go through the vertices,',
@@ -137,20 +137,20 @@ const help = {
   't.set': 'The path ends here.',
   't.break': 'There is only one such vertex, because the search stops as soon as it finds one.',
   'flip.for': 'Go back along the path, two edges at a time.',
-  'flip.w': 'The edge from w to v was not in the matching.',
-  'flip.v': 'Now v is matched with w,',
-  'flip.set': 'and w with v. This replaces the partner that w had before.',
+  'flip.w': 'The edge from `w` to `v` was not in the matching.',
+  'flip.v': 'Now `v` is matched with `w`,',
+  'flip.set': 'and `w` with `v`. This replaces the partner that `w` had before.',
   'size': 'The path has one more edge outside the matching than in it, so the matching grows by one.',
   'cover': 'A set of vertices that touches every edge.',
   'cover.for': 'It can be read off from the last search.',
   'cover.top': 'On top, take the vertices that the search did not reach.',
   'cover.bot': 'At the bottom, take the ones that it did reach.',
   'end': 'No path is left, so the matching is as large as possible.',
-  'bfs': 'Looks for an augmenting path. If there is one, edgeTo[] holds it.',
-  'bfs.marked': 'marked[v] says whether the search has reached v.',
-  'bfs.edge': 'edgeTo[v] is the vertex from which v was reached.',
+  'bfs': 'Looks for an augmenting path. If there is one, `edgeTo[]` holds it.',
+  'bfs.marked': '`marked[v]` says whether the search has reached `v`.',
+  'bfs.edge': '`edgeTo[v]` is the vertex from which `v` was reached.',
   'bfs.each': 'Set up every vertex.',
-  'bfs.none': '−1 means that v has not been reached, or that the search started there.',
+  'bfs.none': '−1 means that `v` has not been reached, or that the search started there.',
   'bfs.queue': 'Vertices that have been reached but not looked at yet.',
   'bfs.from': 'Start at several vertices at once:',
   'bfs.if': 'all the ones on top that have no partner.',
@@ -158,14 +158,14 @@ const help = {
   'bfs.mark0': 'It counts as reached.',
   'bfs.while': 'Go on until nothing is waiting.',
   'bfs.take': 'The vertex that has been waiting the longest.',
-  'bfs.for': 'Go through the adjacency list of v.',
+  'bfs.for': 'Go through the adjacency list of `v`.',
   'bfs.ok': 'Going down, the edge must not be in the matching. Going up, it has to be. That way, the edges take turns.',
-  'bfs.set': 'Remember how the search got to w.',
-  'bfs.mark': 'w has been reached.',
-  'bfs.found': 'w has no partner, so the path is complete.',
-  'bfs.add': 'w has a partner, so the search goes on from there.',
+  'bfs.set': 'Remember how the search got to `w`.',
+  'bfs.mark': '`w` has been reached.',
+  'bfs.found': '`w` has no partner, so the path is complete.',
+  'bfs.add': '`w` has a partner, so the search goes on from there.',
   'bfs.false': 'No vertex without a partner can be reached.',
-  'res': 'Tells whether the search can go from v to w.',
+  'res': 'Tells whether the search can go from `v` to `w`.',
   'res.down': 'From the top, only edges outside the matching.',
   'res.up': 'From the bottom, only the edge in the matching.',
   'res.no': 'Any other edge would break the pattern.',
@@ -216,7 +216,7 @@ function run(graph, t) {
     while (queue.length) {
       const v = cur = queue.shift();
       t.set({ v });
-      t.step('bfs.take', `Take ${v} from the queue.${adj[v].length ? top(v) ? ' It is on top, so look for edges that are not in the matching.' : ` It is at the bottom, so only the edge to its partner, ${mate[v]}, counts.` : ' It has no edges.'}`);
+      t.step('bfs.take', `Take ${v} off the queue.${adj[v].length ? top(v) ? ' It is on top, so look for edges that are not in the matching.' : ` It is at the bottom, so only the edge to its partner, ${mate[v]}, counts.` : ' It has no edges.'}`);
       for (const i of adj[v]) {
         const w = other(i, v), ok = top(v) ? mate[v] !== w : mate[v] === w;
         now = i;
@@ -296,7 +296,7 @@ export default {
   helpers: { hasAugmentingPath: true, isResidualGraphEdge: false },
   views: { Both: [view, strip, table], Graph: [view, strip], Arrays: [strip, table] },
   legend: [['', 'no partner'], ['done', 'has a partner'], ['cmp', 'reached'], ['ex', 'current, or in the cover'], ['dash', 'reached along this edge']],
-  input: { label: 'Edges: two vertices per line', hint: 'Up to 13 vertices, numbered from 0, and 30 edges. Put the number of vertices at the top if some of them have no edges.', rows: 8 },
+  input: { label: 'Edges: two vertices', hint: 'One edge per line. Up to 13 vertices, numbered from 0, and 30 edges. Put the number of vertices at the top if some of them have no edges.', rows: 8 },
   demos: [
     { name: 'Partners that have to change', text: '10\n12\n0 5\n0 6\n1 5\n1 7\n2 6\n2 8\n3 7\n3 8\n3 9\n4 5\n4 6\n1 6' },
     { name: 'One long path', text: '8\n7\n0 4\n0 5\n1 5\n1 6\n2 6\n2 7\n3 7' },

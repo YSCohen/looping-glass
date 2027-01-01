@@ -65,14 +65,14 @@ bfs(graph, s): //@bfs
                 put w on the queue //@bfs.enqueue
 `;
 const help = {
-  'init': 'Finds a path with the fewest edges from s to every vertex that can be reached.',
-  'init.marked': 'marked[v] says whether v has been reached.',
-  'init.dist': 'distTo[v] is the number of edges on the path from s to v.',
-  'init.edge': 'edgeTo[v] is the vertex before v on that path.',
-  'init.validate': 'Throws an exception if s is not one of the vertices.',
+  'init': 'Finds a path with the fewest edges from `s` to every vertex that can be reached.',
+  'init.marked': '`marked[v]` says whether `v` has been reached.',
+  'init.dist': '`distTo[v]` is the number of edges on the path from `s` to `v`.',
+  'init.edge': '`edgeTo[v]` is the vertex before `v` on that path.',
+  'init.validate': 'Throws an exception if `s` is not one of the vertices.',
   'init.bfs': 'Run the search.',
   'init.end': 'A sanity check, which only runs when Java assertions are turned on.',
-  'bfs': 'Visits vertices in order of their distance from s.',
+  'bfs': 'Visits vertices in order of their distance from `s`.',
   'bfs.queue': 'The queue holds vertices that have been reached, but whose neighbors have not been looked at.',
   'bfs.each': 'Set up every vertex.',
   'bfs.inf': 'Infinity means that the vertex has not been reached.',
@@ -81,12 +81,12 @@ const help = {
   'bfs.enqueueS': 'The source is the first vertex to process.',
   'bfs.while': 'When the queue is empty, everything that can be reached has been processed.',
   'bfs.dequeue': 'First in, first out. The vertex that has waited longest is also one of the closest.',
-  'bfs.for': 'Go through the adjacency list of v. algs4 gives the most recently added edge first.',
+  'bfs.for': 'Go through the adjacency list of `v`. algs4 gives the most recently added edge first.',
   'bfs.if': 'A marked vertex already has a path that is at least as short.',
-  'bfs.edge': 'Remember how the search got to w.',
-  'bfs.dist': 'w is one edge further away than v.',
-  'bfs.mark': 'Mark w now, not when it leaves the queue. Otherwise it could be put on the queue twice.',
-  'bfs.enqueue': 'The neighbors of w will be looked at later, after everything that is already waiting.',
+  'bfs.edge': 'Remember how the search got to `w`.',
+  'bfs.dist': '`w` is one edge further away than `v`.',
+  'bfs.mark': 'Mark `w` now, not when it leaves the queue. Otherwise it could be put on the queue twice.',
+  'bfs.enqueue': 'The neighbors of `w` will be looked at later, after everything that is already waiting.',
 };
 
 function run(graph, t, { s }) {
@@ -153,7 +153,7 @@ export default {
   sideBySide: true,
   views: { Both: [graph, adj, strip, table], Graph: [graph, strip], 'Lists and arrays': [adj, strip, table] },
   legend: [['dim', 'not reached'], ['', 'on the queue'], ['ex', 'current'], ['cmp', 'being looked at'], ['done', 'done']],
-  input: { label: 'Edges: two vertices per line', hint: 'Up to 13 vertices, numbered from 0, and 30 edges. The two counts at the top, as in the algs4 data files, are optional.', rows: 8 },
+  input: { label: 'Edges: two vertices', hint: 'One edge per line. Up to 13 vertices, numbered from 0, and 30 edges. The two counts at the top, as in the algs4 data files, are optional.', rows: 8 },
   demos: [
     { name: 'Textbook (tinyCG)', text: tinyCG, opts: { s: 0 } },
     { name: 'Some vertices out of reach (tinyG)', text: tinyG, opts: { s: 0 } },

@@ -93,36 +93,36 @@ relax(e): //@relax
         edgeTo[w] ← e //@relax.edge
 `;
 const help = {
-  'sp': 'Finds a shortest path from s to every other vertex it can reach, in a digraph with no cycles.',
-  'sp.dist': 'distTo[v] is the length of the shortest path from s to v found so far.',
-  'sp.edge': 'edgeTo[v] is the last edge on that path.',
+  'sp': 'Finds a shortest path from `s` to every other vertex it can reach, in a digraph with no cycles.',
+  'sp.dist': '`distTo[v]` is the length of the shortest path from `s` to `v` found so far.',
+  'sp.edge': '`edgeTo[v]` is the last edge on that path.',
   'sp.weights': 'Throws an exception if a weight is infinite or not a number. Negative weights are fine.',
-  'sp.vertex': 'Throws an exception if s is not one of the vertices.',
+  'sp.vertex': 'Throws an exception if `s` is not one of the vertices.',
   'sp.each': 'Set up every vertex.',
   'sp.inf': 'Infinity means that no path has been found yet.',
-  'sp.zero': 'The empty path from s to itself has length 0.',
-  'sp.top': 'In topological order, every edge points forward. TopologicalX finds such an order by repeatedly taking a vertex that nothing left points to.',
+  'sp.zero': 'The empty path from `s` to itself has length 0.',
+  'sp.top': 'In topological order, every edge points forward. `TopologicalX` finds such an order by repeatedly taking a vertex that nothing left points to.',
   'sp.if': 'A digraph with a cycle has no topological order.',
-  'sp.throw': 'The algorithm cannot run.',
-  'sp.for': 'When the loop gets to v, every edge into v has already been relaxed, so distTo[v] is final.',
-  'sp.adj': 'Look at every edge leaving v. algs4 gives the most recently added edge first.',
-  'sp.relax': 'See whether going through v gives a shorter path to the other end of the edge.',
+  'sp.throw': 'The algorithm can\'t run.',
+  'sp.for': 'When the loop gets to `v`, every edge into `v` has already been relaxed, so `distTo[v]` is final.',
+  'sp.adj': 'Look at every edge leaving `v`. algs4 gives the most recently added edge first.',
+  'sp.relax': 'See whether going through `v` gives a shorter path to the other end of the edge.',
   'sp.end': 'Every edge has been relaxed exactly once.',
-  'relax': 'Checks whether the best known path to w can be improved by going to v first and then along e.',
-  'relax.vw': 'The edge goes from v to w.',
-  'relax.if': 'Compare the best distance to w so far with the distance through v.',
-  'relax.dist': 'The path through v is shorter, so record its length.',
-  'relax.edge': 'Record that the best path to w now arrives along e.',
+  'relax': 'Checks whether the best known path to `w` can be improved by going to `v` first and then along `e`.',
+  'relax.vw': 'The edge goes from `v` to `w`.',
+  'relax.if': 'Compare the best distance to `w` so far with the distance through `v`.',
+  'relax.dist': 'The path through `v` is shorter, so record its length.',
+  'relax.edge': 'Record that the best path to `w` now arrives along `e`.',
 };
 
 const longPseudo = pseudo.replace('AcyclicSP', 'AcyclicLP').replace('distTo[v] ← ∞', 'distTo[v] ← -∞').replace('distTo[w] > ', 'distTo[w] < ');
 const longHelp = {
   ...help,
-  'sp': 'Finds a longest path from s to every other vertex it can reach, in a digraph with no cycles.',
-  'sp.dist': 'distTo[v] is the length of the longest path from s to v found so far.',
+  'sp': 'Finds a longest path from `s` to every other vertex it can reach, in a digraph with no cycles.',
+  'sp.dist': '`distTo[v]` is the length of the longest path from `s` to `v` found so far.',
   'sp.inf': 'Minus infinity means that no path has been found yet.',
-  'sp.relax': 'See whether going through v gives a longer path to the other end of the edge.',
-  'relax.dist': 'The path through v is longer, so record its length.',
+  'sp.relax': 'See whether going through `v` gives a longer path to the other end of the edge.',
+  'relax.dist': 'The path through `v` is longer, so record its length.',
 };
 
 function run(graph, t, { s, long }) {
@@ -157,7 +157,7 @@ function run(graph, t, { s, long }) {
     phase = `Vertex ${v}`;
     t.set({ v });
     const out = x.adj[v].length;
-    t.step('sp.for', dist[v] === none ? `Next is ${v}, which cannot be reached from ${s}.${out ? ' Relaxing its edges will change nothing.' : ''}`
+    t.step('sp.for', dist[v] === none ? `Next is ${v}, which can't be reached from ${s}.${out ? ' Relaxing its edges will change nothing.' : ''}`
       : `Next is ${v}. Every edge into it has been relaxed, so its distance, ${D(v)}, is final.${out ? '' : ' It has no edges out.'}`);
     x.scan(v, (w, i) => {
       const c = E[i].weight, old = dist[w], sum = dist[v] + c, name = x.edge(i);
@@ -170,7 +170,7 @@ function run(graph, t, { s, long }) {
         t.count('edges relaxed');
         t.set({ v, w });
         if (!(long ? old < sum : old > sum)) {
-          const msg = dist[v] === none ? `${v} cannot be reached, so this edge does not help.` : `Through ${v}, the distance to ${w} would be ${calc}. That is not ${more} than ${D(w)}, so nothing changes.`;
+          const msg = dist[v] === none ? `${v} can't be reached, so this edge does not help.` : `Through ${v}, the distance to ${w} would be ${calc}. That is not ${more} than ${D(w)}, so nothing changes.`;
           t.step('relax.if', msg, m);
           return [msg, false];
         }
@@ -228,7 +228,7 @@ export default {
       ['Requires', 'No cycles. Negative weights are fine.'],
     ],
     watch: [
-      'Nothing later in the order can point back to v. So once the loop gets to v, its distance cannot change any more.',
+      'Nothing later in the order can point back to `v`. So once the loop gets to `v`, its distance can\'t change any more.',
       'No priority queue is needed, which makes it faster than Dijkstra\'s algorithm.',
       'Longest paths need only the opposite comparison. Negating every weight and finding shortest paths does the same. Both work only without cycles.',
       '`TopologicalX` can give a different order from the depth-first one on the topological sort page. The distances are the same either way.',

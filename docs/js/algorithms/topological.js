@@ -86,28 +86,28 @@ reversePost(): //@rev
 const help = {
   'top': 'Puts the vertices in an order where every edge points forward.',
   'top.finder': 'Only a digraph without cycles has such an order, so look for a cycle first. That search has its own page.',
-  'top.if': 'With a cycle, order stays null.',
+  'top.if': 'With a cycle, `order` stays null.',
   'top.dfs': 'Search the whole digraph, and record when each vertex starts and ends.',
   'top.order': 'The last vertex to finish comes first.',
-  'top.ranks': 'rank[v] is the position of v in the order.',
+  'top.ranks': '`rank[v]` is the position of `v` in the order.',
   'init': 'Runs depth-first search and records the order in which the calls start and end.',
-  'init.pre': 'pre[v] says when the call for v started, compared with the others.',
-  'init.post': 'post[v] says when the call for v ended, compared with the others.',
+  'init.pre': '`pre[v]` says when the call for `v` started, compared with the others.',
+  'init.post': '`post[v]` says when the call for `v` ended, compared with the others.',
   'init.postorder': 'The vertices in the order in which their calls end.',
   'init.preorder': 'The vertices in the order in which their calls start.',
-  'init.marked': 'marked[v] says whether v has been visited.',
+  'init.marked': '`marked[v]` says whether `v` has been visited.',
   'init.for': 'Try every vertex as a starting point, because one search may not reach the whole digraph.',
-  'init.dfs': 'Search from v if it is new.',
+  'init.dfs': 'Search from `v` if it is new.',
   'init.end': 'A sanity check, which only runs when Java assertions are turned on.',
-  'dfs': 'Visits v and everything that can be reached from it.',
-  'dfs.mark': 'Mark v, so that it is never visited twice.',
-  'dfs.pre': 'The call for v starts now.',
+  'dfs': 'Visits `v` and everything that can be reached from it.',
+  'dfs.mark': 'Mark `v`, so that it is never visited twice.',
+  'dfs.pre': 'The call for `v` starts now.',
   'dfs.preorder': 'Added before the loop, so this is preorder.',
-  'dfs.for': 'Go through the vertices that v points to. algs4 gives the most recently added edge first.',
+  'dfs.for': 'Go through the vertices that `v` points to. algs4 gives the most recently added edge first.',
   'dfs.if': 'Skip vertices that have already been visited.',
-  'dfs.call': 'Visit w now. This call finishes completely before the loop goes on.',
-  'dfs.postorder': 'Added after the loop, so this is postorder. Everything that v points to is already in it.',
-  'dfs.post': 'The call for v ends now.',
+  'dfs.call': 'Visit `w` now. This call finishes completely before the loop goes on.',
+  'dfs.postorder': 'Added after the loop, so this is postorder. Everything that `v` points to is already in it.',
+  'dfs.post': 'The call for `v` ends now.',
   'rev': 'Turns the postorder around.',
   'rev.new': 'Going through a Stack in algs4 gives the last item first.',
   'rev.for': 'Go through the postorder from the beginning.',
@@ -146,7 +146,7 @@ function run(graph, t) {
   t.stack.push({ fn: 'Topological', vars: {} });
   if (!queueOrder(graph)) {
     t.step('top.finder', 'This digraph has a cycle.');
-    t.step('top.if', 'The vertices of a cycle cannot be put in order, because each one would have to come before the next, all the way around. The digraph has no topological order.');
+    t.step('top.if', 'The vertices of a cycle can\'t be put in order, because each one would have to come before the next, all the way around. The digraph has no topological order.');
     return;
   }
   t.step('top.finder', 'This digraph has no cycle, so an order exists.');
@@ -230,7 +230,7 @@ export default {
     ],
     watch: [
       'Under each vertex are its preorder and postorder numbers, as pre/post.',
-      'When the call for v ends, everything that v points to has already ended. So in the reversed postorder, v comes before all of it.',
+      'When the call for `v` ends, everything that `v` points to has already ended. So in the reversed postorder, `v` comes before all of it.',
       'Preorder does not work, reversed or not. A vertex can be reached before another one that points to it.',
       'Most DAGs have several valid orders. Which one comes out depends on the vertex numbers and on the order of the edges.',
       'The code comes from two files, `Topological.java` and `DepthFirstOrder.java`. It checks for a cycle in a search of its own, which this page shows as one step.',

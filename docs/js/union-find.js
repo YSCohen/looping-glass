@@ -5,7 +5,7 @@ export function parse(text) {
   if (bad) throw Error(`"${bad}" is not a whole number.`);
   const [n, ...rest] = w.map(Number);
   if (!rest.length || rest.length % 2) throw Error('Enter the number of elements first, and then the pairs to union.');
-  if (n < 2 || n > 16) throw Error('Use 2 to 16 elements, so the picture stays readable.');
+  if (n < 2 || n > 16) throw Error('Use 2 to 16 elements, so that the picture stays readable.');
   if (rest.length > 200) throw Error('Use at most 100 unions.');
   const out = rest.find(x => x >= n);
   if (out != null) throw Error(`${out} is too big. With ${n} elements, they are numbered 0 to ${n - 1}.`);

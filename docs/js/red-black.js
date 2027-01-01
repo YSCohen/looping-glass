@@ -74,21 +74,21 @@ flipColors(h): //@flip
 
 const rotation = (p, from, to) => ({
   [p]: `Turns a red link that leans ${from} into one that leans ${to}. The order of the keys and the number of black links on every path stay the same.`,
-  [`${p}.x`]: `x is the ${from} child, at the other end of the red link. It will move up into h's place.`,
-  [`${p}.move`]: `The keys between ${from === 'left' ? 'x and h' : 'h and x'} hang under x. They have to move over to h.`,
-  [`${p}.down`]: 'h goes under x.',
-  [`${p}.color`]: 'A color belongs to the link from the parent. x now hangs where h did, so it takes over that color.',
-  [`${p}.red`]: 'The link between x and h is still the red one.',
-  [`${p}.xsize`]: 'x is now on top of the same set of keys that h was.',
-  [`${p}.size`]: 'h has different children now, so count again.',
-  [`${p}.return`]: 'The caller attaches x where h was.',
+  [`${p}.x`]: `\`x\` is the ${from} child, at the other end of the red link. It will move up into \`h\`'s place.`,
+  [`${p}.move`]: `The keys between ${from === 'left' ? '`x` and `h`' : '`h` and `x`'} hang under \`x\`. They have to move over to \`h\`.`,
+  [`${p}.down`]: '`h` goes under `x`.',
+  [`${p}.color`]: 'A color belongs to the link from the parent. `x` now hangs where `h` did, so it takes over that color.',
+  [`${p}.red`]: 'The link between `x` and `h` is still the red one.',
+  [`${p}.xsize`]: '`x` is now on top of the same set of keys that `h` was.',
+  [`${p}.size`]: '`h` has different children now, so count again.',
+  [`${p}.return`]: 'The caller attaches `x` where `h` was.',
 });
 export const rotateHelp = {
   ...rotation('rr', 'left', 'right'), ...rotation('rl', 'right', 'left'),
-  'flip': 'Splits a 4-node when h is black and both children are red. Deletion also uses it the other way around, to join three nodes into one.',
-  'flip.h': 'The color of the link from the parent to h.',
-  'flip.left': 'The color of the link from h to its left child.',
-  'flip.right': 'The color of the link from h to its right child.',
+  'flip': 'Splits a 4-node when `h` is black and both children are red. Deletion also uses it the other way around, to join three nodes into one.',
+  'flip.h': 'The color of the link from the parent to `h`.',
+  'flip.left': 'The color of the link from `h` to its left child.',
+  'flip.right': 'The color of the link from `h` to its right child.',
 };
 
 const color = x => x.red ? 'red' : 'black';

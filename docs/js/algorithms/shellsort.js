@@ -43,14 +43,14 @@ ${lessPseudo}${exchPseudo}`;
 const help = {
   'sort': 'Sorts the array in place.',
   'sort.n': 'The number of keys.',
-  'sort.h': 'h is the distance between keys that are compared.',
-  'sort.grow': 'Find the first step size to use. n/3 is rounded down.',
-  'sort.while': 'Sort with step h, then with smaller steps, ending with 1.',
-  'sort.for': 'This is insertion sort, except that the neighbors of a key are h positions away.',
-  'sort.inner': 'Move the key left in jumps of h while it is smaller than the key h positions before it.',
-  'sort.exch': 'Swap with the key h positions to the left.',
+  'sort.h': '`h` is the distance between keys that are compared.',
+  'sort.grow': 'Find the first step size to use. `n/3` is rounded down.',
+  'sort.while': 'Sort with step `h`, then with smaller steps, ending with 1.',
+  'sort.for': 'This is insertion sort, except that the neighbors of a key are `h` positions away.',
+  'sort.inner': 'Move the key left in jumps of `h` while it is smaller than the key `h` positions before it.',
+  'sort.exch': 'Swap with the key `h` positions to the left.',
   'sort.shrink': 'Integer division gives the previous step size: 13, 4, 1, and then 0, which ends the loop.',
-  'sort.end': 'The last pass had h = 1, which is plain insertion sort. So the array is sorted.',
+  'sort.end': 'The last pass had `h = 1`, which is plain insertion sort. So the array is sorted.',
   ...assertHelp, ...lessHelp, ...exchHelp,
 };
 
@@ -64,12 +64,12 @@ function run(keys, t) {
   t.step('sort.n', `There are ${n} keys, in positions 0 to ${n - 1}.`);
   while (h < Math.floor(n / 3)) h = 3 * h + 1;
   t.set({ h });
-  t.step('sort.grow', `Start with a step of h = ${h}.`);
+  t.step('sort.grow', `Start with a step of \`h\` = ${h}.`);
   while (h >= 1) {
     s.phase = `h = ${h}`;
     at = null;
     t.set({ i: undefined, j: undefined });
-    t.step('sort.while', h === 1 ? 'The last pass has h = 1, so it is plain insertion sort. The earlier passes left little to do.' : `${h}-sort the array: put every ${h}th key in order.`);
+    t.step('sort.while', h === 1 ? 'The last pass has `h` = 1, so it is plain insertion sort. The earlier passes left little to do.' : `${h}-sort the array: put every ${h}th key in order.`);
     for (let i = h; i < n; i++) {
       at = i;
       const key = K(i);
@@ -125,7 +125,7 @@ export default {
     watch: [
       'Insertion sort moves keys one position at a time. The big steps let a small key at the end travel to the front in a few jumps.',
       'An array that is 4-sorted stays 4-sorted while it is being 1-sorted, so earlier passes are never undone.',
-      'Each pass is insertion sort, which is fast on arrays that are nearly in order. By the time h is 1, the array nearly is.',
+      'Each pass is insertion sort, which is fast on arrays that are nearly in order. By the time `h` is 1, the array nearly is.',
     ],
   },
 };

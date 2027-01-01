@@ -30,11 +30,11 @@ ${lessPseudo}${exchPseudo}`;
 const help = {
   'sort': 'Sorts the array in place.',
   'sort.n': 'The number of keys.',
-  'sort.for': 'Everything before i is in its final place. Fill position i next.',
-  'sort.min': 'min is the position of the smallest key seen so far in this pass.',
+  'sort.for': 'Everything before `i` is in its final place. Fill position `i` next.',
+  'sort.min': '`min` is the position of the smallest key seen so far in this pass.',
   'sort.inner': 'Look at every remaining key.',
   'sort.less': 'Remember this position if its key is smaller than the smallest so far.',
-  'sort.exch': 'Put the smallest remaining key at position i. This is the only exchange in the pass.',
+  'sort.exch': 'Put the smallest remaining key at position `i`. This is the only exchange in the pass.',
   'sort.end': 'The array is in ascending order.',
   ...assertHelp, ...lessHelp, ...exchHelp,
 };
@@ -84,7 +84,7 @@ export default {
   views: sortViews,
   legend: [['', 'not sorted yet'], ['cmp', 'being compared'], ['ex', 'moving'], ['done', 'final place']],
   parse: text => parseKeys(text, { max: 16 }),
-  input: { label: 'Keys to sort', hint: '2 to 16 words or numbers, separated by spaces' },
+  input: { label: 'Keys to sort', hint: '2 to 16 words or numbers, separated by spaces.' },
   demos: [
     { name: 'Textbook', text: 'S O R T E X A M P L E' },
     { name: 'Numbers', text: '42 7 93 18 65 3 71 56 29 84' },

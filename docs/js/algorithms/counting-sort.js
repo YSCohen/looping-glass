@@ -91,12 +91,12 @@ const help = records => ({
   ...(records ? {
     'sort.count': 'One counter per possible key, plus one extra at the start.',
     'sort.aux': 'The keys are sorted into a second array.',
-    'freq': 'Count key r in slot r+1, not in slot r. The shift makes the next step come out right.',
+    'freq': 'Count key `r` in slot `r+1`, not in slot `r`. The shift makes the next step come out right.',
     'sum.for': 'Go through the counters from left to right.',
-    'sum': 'Running totals. Afterward, count[r] is the number of keys smaller than r, which is where the first r belongs.',
+    'sum': 'Running totals. Afterward, `count[r]` is the number of keys smaller than `r`, which is where the first `r` belongs.',
     'move.for': 'Go through the keys from left to right. This order is what makes the sort stable.',
-    'move': 'count[a[i]] is the next free position for this key. Use it, then move it on by one.',
-    'copy.for': 'Every position of a[] is overwritten.',
+    'move': '`count[a[i]]` is the next free position for this key. Use it, then move it on by one.',
+    'copy.for': 'Every position of `a[]` is overwritten.',
     'copy': 'Put the sorted keys back into the original array.',
   } : {
     'sort.count': 'One counter per possible key.',
@@ -145,7 +145,7 @@ function run({ keys, R, letters }, t, { records }) {
       count[r + 1] += count[r];
       placed = r === R - 1;
       t.set({ r });
-      t.step('sum', `\`count[${r + 1}]\` becomes ${was} + ${count[r]} = ${count[r + 1]}. ${r + 1 < R ? `Key ${name(r + 1)} starts at position ${count[r + 1]}.` : 'That is the total number of keys.'}`, { c: [r + 1], cc: [r] });
+      t.step('sum', `\`count[${r + 1}]\` becomes \`${was} + ${count[r]} = ${count[r + 1]}\`. ${r + 1 < R ? `Key ${name(r + 1)} starts at position ${count[r + 1]}.` : 'That is the total number of keys.'}`, { c: [r + 1], cc: [r] });
     }
     t.set({ r: undefined });
     phase = 'Move';
@@ -203,7 +203,7 @@ export default {
   helpers: {},
   views: { Arrays: [a, table, aux] },
   legend: [['', 'key'], ['ex', 'current'], ['dim', 'already used'], ['cmp', 'counter being read'], ['done', 'final place']],
-  input: { label: 'Keys to sort', hint: '2 to 20 keys: letters from a to j, or whole numbers from 0 to 11' },
+  input: { label: 'Keys to sort', hint: '2 to 20 keys: letters from a to j, or whole numbers from 0 to 11.' },
   demos: [
     { name: 'Letters', text: 'b e a c b a e b d a c b', opts: { records: true } },
     { name: 'Bare numbers, one value unused', text: '4 1 0 4 2 1 4 0 1', opts: { records: false } },

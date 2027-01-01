@@ -56,23 +56,23 @@ less(v, w, d): //@less
 `;
 
 export const stringHelp = {
-  'charAt': 'Character d of the string, or -1 past its end.',
+  'charAt': 'Character `d` of the string, or −1 past its end.',
   'charAt.assert': 'A sanity check, which only runs when Java assertions are turned on.',
-  'charAt.end': '-1 is less than every real character, so a string sorts before any longer string that begins with it.',
+  'charAt.end': '−1 is less than every real character, so a string sorts before any longer string that begins with it.',
   'charAt.ret': 'The character, as a number.',
-  'ins': 'Ordinary insertion sort, except that comparisons skip the first d characters.',
-  'ins.for': 'Everything before i is sorted. Insert a[i] into it.',
+  'ins': 'Ordinary insertion sort, except that compares skip the first `d` characters.',
+  'ins.for': 'Everything before `i` is sorted. Insert `a[i]` into it.',
   'ins.inner': 'Move the string left for as long as it is smaller than its neighbor.',
   'ins.exch': 'Swap it with the neighbor on its left.',
   'exch': 'Swaps two strings.',
   'exch.save': 'Save the first string, because the next line overwrites it.',
   'exch.first': 'Copy the second string over the first. For a moment it is in both places.',
   'exch.second': 'Put the saved string in the second place.',
-  'less': 'Compares two strings that are known to share their first d characters.',
+  'less': 'Compares two strings that are known to share their first `d` characters.',
   'less.assert': 'A sanity check, which only runs when Java assertions are turned on.',
-  'less.for': 'Compare one character at a time, starting from d.',
-  'less.true': 'The first difference decides it: v is smaller.',
-  'less.false': 'The first difference decides it: v is larger.',
+  'less.for': 'Compare one character at a time, starting from `d`.',
+  'less.true': 'The first difference decides it: `v` is smaller.',
+  'less.false': 'The first difference decides it: `v` is larger.',
   'less.length': 'One string is the beginning of the other, or they are equal. The shorter one is smaller.',
 };
 

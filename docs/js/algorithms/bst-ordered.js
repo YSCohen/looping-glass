@@ -157,57 +157,57 @@ keys(node, queue, lo, hi): //@keys
 `;
 
 const help = {
-  'flo0': 'Returns the largest key that is less than or equal to key.',
+  'flo0': 'Returns the largest key that is less than or equal to `key`.',
   'flo0.root': 'Start at the root.',
-  'flo0.none': 'Every key in the tree is larger than key.',
+  'flo0.none': 'Every key in the tree is larger than `key`.',
   'flo0.return': 'Return the key of the node that was found.',
-  'flo': 'Looks for the floor of key in the subtree under node.',
+  'flo': 'Looks for the floor of `key` in the subtree under `node`.',
   'flo.null': 'There is nothing here. A node further up may still be the answer.',
-  'flo.cmp': 'One comparison tells where the floor can be.',
+  'flo.cmp': 'One compare tells where the floor can be.',
   'flo.hit': 'The key itself is in the tree, and nothing can be closer.',
   'flo.left': 'This node is too large, and so is everything to its right. The floor must be on the left.',
   'flo.right': 'This node is small enough, but there may be a larger key on the right that is also small enough.',
   'flo.t': 'A better one was found on the right.',
   'flo.node': 'Nothing on the right is small enough, so this node is the answer.',
-  'cei0': 'Returns the smallest key that is greater than or equal to key.',
+  'cei0': 'Returns the smallest key that is greater than or equal to `key`.',
   'cei0.root': 'Start at the root.',
-  'cei0.none': 'Every key in the tree is smaller than key.',
+  'cei0.none': 'Every key in the tree is smaller than `key`.',
   'cei0.return': 'Return the key of the node that was found.',
-  'cei': 'Looks for the ceiling of key in the subtree under node. It is floor with left and right exchanged.',
+  'cei': 'Looks for the ceiling of `key` in the subtree under `node`. It is `floor` with left and right exchanged.',
   'cei.null': 'There is nothing here. A node further up may still be the answer.',
-  'cei.cmp': 'One comparison tells where the ceiling can be.',
+  'cei.cmp': 'One compare tells where the ceiling can be.',
   'cei.hit': 'The key itself is in the tree, and nothing can be closer.',
   'cei.left': 'This node is large enough, but there may be a smaller key on the left that is also large enough.',
   'cei.t': 'A better one was found on the left.',
   'cei.node': 'Nothing on the left is large enough, so this node is the answer.',
   'cei.right': 'This node is too small, and so is everything to its left. The ceiling must be on the right.',
-  'sel0': 'Returns the key that has exactly rank smaller keys.',
+  'sel0': 'Returns the key that has exactly `rank` smaller keys.',
   'sel0.none': 'Ranks go from 0 to one less than the number of keys.',
   'sel0.root': 'Start at the root.',
-  'sel': 'Looks for the key with the given rank in the subtree under node.',
-  'sel.size': 'This many keys in the subtree come before node.',
+  'sel': 'Looks for the key with the given rank in the subtree under `node`.',
+  'sel.size': 'This many keys in the subtree come before `node`.',
   'sel.left': 'There are more keys on the left than have to be skipped, so the answer is one of them.',
-  'sel.right': 'Skip the left subtree and node itself. Among the keys on the right, the rank is that much lower.',
-  'sel.hit': 'Exactly rank keys come before node, so this is the one.',
-  'rank0': 'Returns the number of keys that are less than key.',
+  'sel.right': 'Skip the left subtree and `node` itself. Among the keys on the right, the rank is that much lower.',
+  'sel.hit': 'Exactly `rank` keys come before `node`, so this is the one.',
+  'rank0': 'Returns the number of keys that are less than `key`.',
   'rank0.root': 'Start at the root.',
-  'rank': 'Counts the keys less than key in the subtree under node.',
+  'rank': 'Counts the keys less than `key` in the subtree under `node`.',
   'rank.null': 'No keys here.',
-  'rank.cmp': 'One comparison tells which keys are certainly smaller.',
-  'rank.left': 'node and everything to its right are larger, so none of them count.',
-  'rank.right': 'node and its whole left subtree are smaller, so count them all at once. Then count the smaller ones on the right.',
-  'rank.hit': 'Only the keys on the left are smaller than node.',
-  'keys0': 'Returns all keys from lo to hi, in order.',
+  'rank.cmp': 'One compare tells which keys are certainly smaller.',
+  'rank.left': '`node` and everything to its right are larger, so none of them count.',
+  'rank.right': '`node` and its whole left subtree are smaller, so count them all at once. Then count the smaller ones on the right.',
+  'rank.hit': 'Only the keys on the left are smaller than `node`.',
+  'keys0': 'Returns all keys from `lo` to `hi`, in order.',
   'keys0.queue': 'The keys are collected here.',
   'keys0.root': 'Start at the root.',
   'keys0.return': 'Return the collected keys.',
-  'keys': 'Collects the keys from lo to hi in the subtree under node.',
+  'keys': 'Collects the keys from `lo` to `hi` in the subtree under `node`.',
   'keys.null': 'No keys here.',
-  'keys.lo': 'Is lo to the left of node?',
-  'keys.hi': 'Is hi to the right of node?',
-  'keys.left': 'There can be keys in the range on the left only if lo is less than this key.',
+  'keys.lo': 'Is `lo` to the left of `node`?',
+  'keys.hi': 'Is `hi` to the right of `node`?',
+  'keys.left': 'There can be keys in the range on the left only if `lo` is less than this key.',
   'keys.add': 'This comes between the two calls, so the keys are added in order.',
-  'keys.right': 'There can be keys in the range on the right only if hi is greater than this key.',
+  'keys.right': 'There can be keys in the range on the right only if `hi` is greater than this key.',
 };
 
 const K = x => `\`${x.k}\``, name = x => x ? x.k : 'null', many = n => `${n} key${n === 1 ? '' : 's'}`;
@@ -246,7 +246,7 @@ function run({ start, ops }, t) {
     t.set({ leftSize });
     const here = `The left subtree of ${K(x)} has ${many(leftSize)}`;
     if (leftSize > rank) return down('select', 'sel.left', x, 'left', { rank }, `${here}, more than ${rank}, so the answer is on the left.`, y => select(y, rank));
-    if (leftSize < rank) return down('select', 'sel.right', x, 'right', { rank: rank - leftSize - 1 }, `${here}. Skip ${leftSize ? 'those and ' : ''}${K(x)} itself, and look on the right for rank ${rank} - ${leftSize} - 1 = ${rank - leftSize - 1}.`, y => select(y, rank - leftSize - 1));
+    if (leftSize < rank) return down('select', 'sel.right', x, 'right', { rank: rank - leftSize - 1 }, `${here}. Skip ${leftSize ? 'those and ' : ''}${K(x)} itself, and look on the right for rank \`${rank} − ${leftSize} − 1 = ${rank - leftSize - 1}\`.`, y => select(y, rank - leftSize - 1));
     t.step('sel.hit', `${here}, exactly as many as have to come before the answer. So it is ${K(x)}.`, { ex: x, focus: x });
     return x.k;
   }
@@ -263,7 +263,7 @@ function run({ start, ops }, t) {
     if (c < 0) return down('rank', 'rank.left', x, 'left', { key }, `\`${key}\` is less than ${K(x)}, so nothing from ${K(x)} on counts. Go left.`, y => rank(y, key));
     sure = [...sure, x, ...under(x.left)];
     const r = down('rank', 'rank.right', x, 'right', { key }, `\`${key}\` is greater than ${K(x)}. Count ${K(x)}${left ? ` and the ${left} in its left subtree` : ''}, then go right.`, y => rank(y, key));
-    t.step('rank.right', `Back at ${K(x)}: 1 + ${left} + ${r} = ${1 + left + r}.`, { cmp: x, focus: x });
+    t.step('rank.right', `Back at ${K(x)}: \`1 + ${left} + ${r} = ${1 + left + r}\`.`, { cmp: x, focus: x });
     return 1 + left + r;
   }
 
@@ -350,7 +350,7 @@ export default {
     { name: 'Range search', text: tree + 'keys F T' },
     { name: 'Keys that are not there', text: tree + 'floor 0\nceiling Z\nrank Z\nselect 8\nkeys I L' },
     { name: 'rank and select undo each other', text: tree + 'rank H\nselect 4' },
-    { name: 'Random', text: random },
+    { name: 'Random operations', text: random },
   ],
   notes: {
     title: 'Ordered operations in a binary search tree',
@@ -358,11 +358,11 @@ export default {
     facts: [
       ['floor, ceiling, rank, select', 'O(h), where h is the height of the tree.'],
       ['keys(lo, hi)', 'O(h) plus the number of keys in the range.'],
-      ['Extra memory', 'rank and select need the size of every subtree, which put and delete keep up to date.'],
+      ['Extra memory', '`rank` and `select` need the size of every subtree, which `put` and `delete` keep up to date.'],
     ],
     watch: [
-      'floor goes left when a key is too large. When a key is small enough, it is a possible answer, but something closer can still be on the right.',
-      'rank counts whole subtrees at once, using their sizes. It never looks at the keys inside them.',
+      '`floor` goes left when a key is too large. When a key is small enough, it is a possible answer, but something closer can still be on the right.',
+      '`rank` counts whole subtrees at once, using their sizes. It never looks at the keys inside them.',
       'A range search skips every subtree that can\'t hold a key in the range.',
       'A hash table has no quick way of doing any of these.',
     ],

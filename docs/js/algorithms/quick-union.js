@@ -53,23 +53,23 @@ find(p): //@find
 `;
 
 const help = {
-  'init': 'Creates n elements, each in a set of its own.',
-  'init.parent': 'parent[i] is the element that i points to. The links form trees, one tree per set.',
+  'init': 'Creates `n` elements, each in a set of its own.',
+  'init.parent': '`parent[i]` is the element that `i` points to. The links form trees, one tree per set.',
   'init.count': 'The number of separate sets.',
   'init.for': 'Set up every element.',
   'init.self': 'A root is an element that points to itself. At the start, every element is a root.',
-  'union': 'Merges the set containing p with the set containing q.',
-  'union.p': 'The root identifies the whole set, so look up the root of p.',
-  'union.q': 'Look up the root of q.',
-  'union.same': 'With the same root, p and q are already in the same set.',
-  'union.link': "Point p's root at q's root. One change moves the whole tree, but the trees can get tall.",
+  'union': 'Merges the set containing `p` with the set containing `q`.',
+  'union.p': 'The root identifies the whole set, so look up the root of `p`.',
+  'union.q': 'Look up the root of `q`.',
+  'union.same': 'With the same root, `p` and `q` are already in the same set.',
+  'union.link': "Point `p`'s root at `q`'s root. One change moves the whole tree, but the trees can get tall.",
   'union.count': 'Two sets became one.',
-  'union.end': 'p and q now have the same root.',
-  'find': 'Returns the root of the tree containing p.',
-  'find.validate': 'Throws an exception if p is not between 0 and n-1.',
+  'union.end': '`p` and `q` now have the same root.',
+  'find': 'Returns the root of the tree containing `p`.',
+  'find.validate': 'Throws an exception if `p` is not between 0 and `n-1`.',
   'find.while': 'Only a root is its own parent, so keep climbing until that is true.',
   'find.up': 'Follow the parent link one level up.',
-  'find.return': 'p has climbed all the way to the root.',
+  'find.return': '`p` has climbed all the way to the root.',
 };
 
 function run({ n, pairs }, t) {
@@ -151,12 +151,12 @@ export default {
     about: 'Keeps track of elements that are joined into sets, and tells whether two of them are in the same set. Each set is a tree, and the root of the tree stands for the set. Joining two sets puts one root under the other.',
     facts: [
       ['find, union', 'Up to O(n), because a tree can be a single long chain.'],
-      ['Changing links', 'union changes only one array entry. The time goes into finding the two roots.'],
+      ['Changing links', '`union` changes only one array entry. The time goes into finding the two roots.'],
       ['Extra memory', 'One array of length n.'],
     ],
     watch: [
-      "p's root always goes under q's root, whichever tree is larger. That is what lets trees get tall.",
-      'Unioning 0 with 1, 2, 3 and so on puts the growing tree under a single element every time. Each find then climbs the whole chain.',
+      "`p`'s root always goes under `q`'s root, whichever tree is larger. That is what lets trees get tall.",
+      'Unioning 0 with 1, 2, 3 and so on puts the growing tree under a single element every time. Each `find` then climbs the whole chain.',
       'Weighted quick-union fixes this by always putting the smaller tree under the larger one. Try the same demo there.',
     ],
   },

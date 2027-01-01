@@ -210,7 +210,7 @@ const compressHelp = {
   'trie.left': 'Take out the tree with the lowest frequency,',
   'trie.right': 'and the one with the next lowest.',
   'trie.parent': 'Join them under a new node. Its frequency is the sum.',
-  'trie.back': 'The new tree waits in the queue like all the others.',
+  'trie.back': 'The new tree waits on the queue like all the others.',
   'trie.return': 'The last tree has all the characters.',
   'wr': 'Writes the trie as bits, a node before its children.',
   'wr.leaf': 'Is this a character?',
@@ -220,7 +220,7 @@ const compressHelp = {
   'wr.0': 'A 0 stands for a node with two children.',
   'wr.left': 'Then comes everything on the left,',
   'wr.right': 'and then everything on the right.',
-  'code': 'Fills in the table for the part of the trie below x. s is the path that leads to x.',
+  'code': 'Fills in the table for the part of the trie below `x`. `s` is the path that leads to `x`.',
   'code.if': 'Is this a node with children?',
   'code.left': 'Going left adds a 0.',
   'code.right': 'Going right adds a 1.',
@@ -280,12 +280,12 @@ function compress(text, t) {
   });
   t.stack.push({ fn: 'compress', vars: {} });
   phase = 'Count';
-  t.step('freq', `Count how often each character appears. There are ${all.length} different ${all.length === 1 ? 'one' : 'ones'}.`);
+  t.step('freq', `Count how often each character appears. There ${all.length === 1 ? 'is only one' : `are ${all.length} different ones`}.`);
   phase = 'Build the trie';
   const root = t.call('com.build', { helper: 'buildTrie', fn: 'buildTrie', enter: 'Build the trie from the frequencies.', always: true, after: x => { roots = [x]; return ['The trie is finished. Characters that appear often are near the top.', {}]; } }, () => buildTrie(text, make, {
     start: f => { roots = f; t.step('trie.insert', 'Every character starts as a tree of its own, with its frequency. The queue is drawn in sorted order.'); },
     take: (f, left, right) => { roots = f; t.step('trie.right', `Take out the two trees with the lowest frequencies, ${left.freq} and ${right.freq}.`, { cmp: [left, right] }); },
-    join: (f, parent, left, right) => { roots = f; t.count('trees joined'); t.step('trie.back', `Join them under a new node with frequency \`${left.freq} + ${right.freq} = ${parent.freq}\`, and put it back into the queue.`, { ex: [parent] }); },
+    join: (f, parent, left, right) => { roots = f; t.count('trees joined'); t.step('trie.back', `Join them under a new node with frequency \`${left.freq} + ${right.freq} = ${parent.freq}\`, and put it back on the queue.`, { ex: [parent] }); },
   }));
   phase = 'Make the codes';
   st = {};

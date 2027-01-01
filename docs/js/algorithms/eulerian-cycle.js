@@ -128,7 +128,7 @@ const help = {
   'wait': 'This vertex may have more edges, so come back to it later.',
   'go': 'Walk to the other end.',
   'push': 'No edges are left here, so its place in the cycle is certain.',
-  'check': 'A cycle with E edges visits E + 1 vertices, counting the start twice.',
+  'check': 'A cycle with `E` edges visits `E + 1` vertices, counting the start twice.',
   'null': 'Some edges could not be reached, so the graph is in several pieces.',
   'end': 'The cycle uses every edge once.',
 };
@@ -221,7 +221,7 @@ export default {
   sideBySide: true,
   views: { Both: [view, adj, strip], Graph: [view, strip], Lists: [adj, strip] },
   legend: [['', 'vertex, with its number of edges'], ['ex', 'current'], ['cmp', 'being looked at'], ['done', 'no edges left']],
-  input: { label: 'Edges: two vertices per line', hint: 'Up to 13 vertices, numbered from 0, and 30 edges. The two counts at the top, as in the algs4 data files, are optional.', rows: 8 },
+  input: { label: 'Edges: two vertices', hint: 'One edge per line. Up to 13 vertices, numbered from 0, and 30 edges. The two counts at the top, as in the algs4 data files, are optional.', rows: 8 },
   demos: [
     { name: 'Three triangles', text: bow },
     { name: 'Every vertex has four edges', text: mesh },

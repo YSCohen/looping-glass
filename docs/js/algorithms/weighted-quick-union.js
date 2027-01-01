@@ -88,36 +88,36 @@ ${compress ? `    root ← p //@find.root
 `;
 
 const help = compress => ({
-  'init': 'Creates n elements, each in a set of its own.',
+  'init': 'Creates `n` elements, each in a set of its own.',
   'init.count': 'The number of separate sets.',
-  'init.parent': 'parent[i] is the element that i points to. The links form trees, one tree per set.',
-  'init.size': 'size[i] is the number of elements in the tree with root i. It is only meaningful while i is a root.',
+  'init.parent': '`parent[i]` is the element that `i` points to. The links form trees, one tree per set.',
+  'init.size': '`size[i]` is the number of elements in the tree with root `i`. It is only meaningful while `i` is a root.',
   'init.for': 'Set up every element.',
   'init.self': 'A root is an element that points to itself. At the start, every element is a root.',
   'init.one': 'Each tree starts with one element.',
-  'union': 'Merges the set containing p with the set containing q.',
-  'union.p': 'The root identifies the whole set, so look up the root of p.',
-  'union.q': 'Look up the root of q.',
-  'union.same': 'With the same root, p and q are already in the same set. There is nothing to merge.',
-  'union.if': 'The weighting. Compare tree sizes, so that the smaller tree goes under the larger one. In a tie, the else branch runs.',
-  'union.pq': "Link p's root to q's root. This one change moves the whole tree.",
+  'union': 'Merges the set containing `p` with the set containing `q`.',
+  'union.p': 'The root identifies the whole set, so look up the root of `p`.',
+  'union.q': 'Look up the root of `q`.',
+  'union.same': 'With the same root, `p` and `q` are already in the same set. There is nothing to merge.',
+  'union.if': 'The weighting. Compare tree sizes, so that the smaller tree goes under the larger one. In a tie, the `else` branch runs.',
+  'union.pq': "Link `p`'s root to `q`'s root. This one change moves the whole tree.",
   'union.pqsize': 'The larger tree gains all the elements of the smaller one.',
-  'union.qp': "Link q's root to p's root. This one change moves the whole tree.",
-  'union.qpsize': "p's tree gains all the elements of q's tree.",
+  'union.qp': "Link `q`'s root to `p`'s root. This one change moves the whole tree.",
+  'union.qpsize': "`p`'s tree gains all the elements of `q`'s tree.",
   'union.count': 'Two sets became one.',
-  'union.end': 'p and q now have the same root.',
-  'find': 'Returns the root of the tree containing p. Two elements are in the same set exactly when find gives the same root.',
-  'find.validate': 'Throws an exception if p is not between 0 and n-1.',
+  'union.end': '`p` and `q` now have the same root.',
+  'find': 'Returns the root of the tree containing `p`. Two elements are in the same set exactly when `find` gives the same root.',
+  'find.validate': 'Throws an exception if `p` is not between 0 and `n-1`.',
   'find.while': 'Only a root is its own parent, so keep climbing until that is true.',
   'find.up': 'Follow the parent link one level up.',
   ...(compress ? {
-    'find.root': 'Start climbing from p. p itself is kept for the second loop.',
+    'find.root': 'Start climbing from `p`. `p` itself is kept for the second loop.',
     'find.again': 'Path compression. Go up the same path a second time, now that the root is known.',
     'find.newp': 'Remember the next element on the path, because the next line overwrites the link to it.',
-    'find.link': 'Point p straight at the root. Future finds from here take one step.',
+    'find.link': 'Point `p` straight at the root. Future finds from here take one step.',
     'find.next': 'Move up to the next element of the old path.',
     'find.return': 'The root.',
-  } : { 'find.return': 'p has climbed all the way to the root.' }),
+  } : { 'find.return': '`p` has climbed all the way to the root.' }),
 });
 
 function run({ n, pairs }, t, { compress }) {
@@ -210,7 +210,7 @@ function run({ n, pairs }, t, { compress }) {
       else {
         const a = size[rootP], b = size[rootQ], less = a < b;
         t.step('union.if', less ? `${rootP}'s tree has ${a} and ${rootQ}'s has ${b}. ${rootP}'s is smaller, so it goes underneath.`
-          : a === b ? `Both trees have size ${a}. ${a} < ${b} is false, so the \`else\` branch puts ${rootQ} under ${rootP}.`
+          : a === b ? `Both trees have size ${a}. \`${a} < ${b}\` is false, so the \`else\` branch puts ${rootQ} under ${rootP}.`
             : `${rootP}'s tree has ${a} and ${rootQ}'s has ${b}. ${rootQ}'s is smaller, so it goes underneath.`, { cmp: [rootP, rootQ], ptr });
         const [child, root, tag] = less ? [rootP, rootQ, 'union.pq'] : [rootQ, rootP, 'union.qp'];
         parent[child] = root;
@@ -218,7 +218,7 @@ function run({ n, pairs }, t, { compress }) {
         t.step(tag, `Point ${child} at ${root}. One link moves the whole tree.`, { ex: [child], cmp: [root], pc: [child], ptr });
         const was = size[root];
         size[root] += size[child];
-        t.step(tag + 'size', `${root}'s tree now has ${was} + ${size[child]} = ${size[root]} elements.`, { cmp: [root], sc: [root], ptr });
+        t.step(tag + 'size', `${root}'s tree now has \`${was} + ${size[child]} = ${size[root]}\` elements.`, { cmp: [root], sc: [root], ptr });
         hot = [];
         t.counts.sets--;
         t.step('union.count', t.counts.sets === 1 ? 'Everything is now in one set.' : `${t.counts.sets} sets are left.`, { cmp: [root] });
@@ -261,15 +261,15 @@ export default {
   notes: {
     about: 'Keeps track of elements that are joined into sets, and tells whether two of them are in the same set. Each set is a tree, and the smaller tree always goes under the larger one, so that the trees stay short.',
     facts: [
-      ['find, union', 'O(log n) in the worst case. No element is ever more than log₂ n links from its root.'],
+      ['find, union', 'O(log n) in the worst case. No element is ever more than lg n links from its root.'],
       ['With path compression', 'Nearly constant per operation, averaged over a whole run of operations.'],
       ['Extra memory', 'Two arrays of length n.'],
     ],
     watch: [
-      'An element gets one link deeper only when its tree goes under one at least as large. Its tree at least doubles each time, which is why the depth stays at log₂ n or less.',
+      'An element gets one link deeper only when its tree goes under one at least as large. Its tree at least doubles each time, which is why the depth stays at lg n or less.',
       'The tallest tree comes from always merging trees of equal size.',
       'Unioning 0 with 1, 2, 3 and so on makes one long chain in plain quick-union. With weighting, every new element attaches directly to the root.',
-      'Path compression changes parent[] but not size[]. The sizes of non-root elements go out of date, but they are never read again.',
+      'Path compression changes `parent[]` but not `size[]`. The sizes of non-root elements go out of date, but they are never read again.',
     ],
   },
 };

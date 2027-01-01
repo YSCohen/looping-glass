@@ -33,17 +33,17 @@ select(a, k): //@sel
 ${partitionPseudo}`;
 
 const help = {
-  'sel': 'Returns the key of rank k, which is the key that would be at position k if the array were sorted. Rank 0 is the smallest.',
-  'sel.check': 'k has to be a position in the array.',
+  'sel': 'Returns the key of rank `k`, which is the key that would be at position `k` if the array were sorted. Rank 0 is the smallest.',
+  'sel.check': '`k` has to be a position in the array.',
   'sel.throw': 'Report the mistake.',
   'sel.shuffle': 'A random order makes the slow case very unlikely. This page skips the shuffle, so that a run is the same every time.',
-  'sel.lohi': 'The key of rank k is somewhere in a[lo..hi]. At first, that is the whole array.',
+  'sel.lohi': 'The key of rank `k` is somewhere in `a[lo..hi]`. At first, that is the whole array.',
   'sel.while': 'Stop when only one key is left.',
-  'sel.part': 'Put one key in its final place, position i.',
+  'sel.part': 'Put one key in its final place, position `i`.',
   'sel.left': 'The answer is before the pivot, so forget the rest.',
   'sel.right': 'The answer is after the pivot, so forget the rest.',
-  'sel.found': 'The pivot landed exactly at position k, so it is the answer.',
-  'sel.last': 'One key is left, and it is at position k.',
+  'sel.found': 'The pivot landed exactly at position `k`, so it is the answer.',
+  'sel.last': 'One key is left, and it is at position `k`.',
   ...partitionHelp,
 };
 
@@ -107,7 +107,7 @@ export default {
     { name: 'Random letters', text: () => randomLetters(15), opts: { k: 7 } },
   ],
   notes: {
-    about: 'Finds the key that would be at position k if the array were sorted, such as the median, without sorting the whole array.',
+    about: 'Finds the key that would be at position `k` if the array were sorted, such as the median, without sorting the whole array.',
     facts: [
       ['Time', 'O(n) on average. O(n²) in the worst case, which the shuffle makes very unlikely.'],
       ['Extra memory', 'O(1). It works in place, with no recursion.'],
@@ -115,7 +115,7 @@ export default {
     watch: [
       'It uses the same partition as quicksort, but then continues in only one of the two parts.',
       'The parts shrink by about half on average. n + n/2 + n/4 and so on adds up to about 2n.',
-      'The array is not sorted at the end. Only the positions around k are known to be right.',
+      'The array is not sorted at the end. Only the positions around `k` are known to be right.',
     ],
   },
 };

@@ -55,20 +55,20 @@ const help = {
   'kmp': 'Builds the table for a pattern. It can then be used to search any number of texts.',
   'kmp.R': 'The number of possible characters.',
   'kmp.m': 'The length of the pattern.',
-  'dfa.new': 'dfa[c][j] will say where to go from state j after reading c. State j means that the last j characters read match the first j of the pattern.',
+  'dfa.new': '`dfa[c][j]` will say where to go from state `j` after reading `c`. State `j` means that the last `j` characters read match the first `j` of the pattern.',
   'dfa.empty': 'An empty pattern needs no table.',
   'dfa.first': 'In state 0, only the first character of the pattern leads anywhere. All the others stay in state 0.',
-  'dfa.for': 'Fill in one column for every position in the pattern. State x is where the machine would be after reading the pattern without its first character.',
+  'dfa.for': 'Fill in one column for every position in the pattern. State `x` is where the machine would be after reading the pattern without its first character.',
   'dfa.chars': 'Go through all 256 characters.',
-  'dfa.copy': 'On a mismatch, act as if the search had started one place later. That is exactly what state x does.',
+  'dfa.copy': 'On a mismatch, act as if the search had started one place later. That is exactly what state `x` does.',
   'dfa.match': 'On a match, go on to the next state.',
-  'dfa.x': 'Move x along, by reading the same character from there.',
-  'sea': 'Returns the position of the first match, or n if there is none.',
+  'dfa.x': 'Move `x` along, by reading the same character from there.',
+  'sea': 'Returns the position of the first match, or `n` if there is none.',
   'sea.n': 'The length of the text.',
-  'sea.vars': 'i is the position in the text, and j is the state.',
-  'sea.for': 'Read one character at a time. i never moves back. Stop when the last state is reached.',
+  'sea.vars': '`i` is the position in the text, and `j` is the state.',
+  'sea.for': 'Read one character at a time. `i` never moves back. Stop when the last state is reached.',
   'sea.step': 'One table lookup gives the next state.',
-  'sea.found': 'The last state means that all m characters match. The match started m characters ago.',
+  'sea.found': 'The last state means that all `m` characters match. The match started `m` characters ago.',
   'sea.none': 'The text ended before the last state was reached.',
 };
 
@@ -102,12 +102,12 @@ function run({ txt, pat }, t) {
       for (const r of dfa) r[j] = r[x];
       done = j + 1;
       t.set({ x, j });
-      t.step('dfa.copy', `Column ${j}: for the mismatches, copy column x = ${x}. After a mismatch, the search does what it would do in state ${x}.`, { cell: all(j), cls: 'cmp', x, j });
+      t.step('dfa.copy', `Column ${j}: for the mismatches, copy column \`x\` = ${x}. After a mismatch, the search does what it would do in state ${x}.`, { cell: all(j), cls: 'cmp', x, j });
       dfa[row(c)][j] = j + 1;
       t.step('dfa.match', `The pattern has ${q(c)} at position ${j}, so from state ${j}, ${q(c)} leads to state ${j + 1}.`, { cell: [[row(c), j]], x, j, hot: [c, j] });
       x = go(c, x);
       t.set({ x });
-      t.step('dfa.x', `Read ${q(c)} from state ${old} too. That moves x ${x === old ? `nowhere: it stays ${x}` : `to state ${x}`}.`, { x, j, hot: [c, old] });
+      t.step('dfa.x', `Read ${q(c)} from state ${old} too. That moves \`x\` ${x === old ? `nowhere: it stays ${x}` : `to state ${x}`}.`, { x, j, hot: [c, old] });
     }
   });
   t.call(null, { fn: 'search', vars: { i: 0, j: 0 } }, () => {
@@ -131,12 +131,12 @@ function run({ txt, pat }, t) {
     at = null;
     answer = state === m ? i - m : n;
     phase = state === m ? 'Found' : 'Not found';
-    t.step(state === m ? 'sea.found' : 'sea.none', state === m ? `State ${m} means that the whole pattern matches. The match starts at position ${i} − ${m} = ${answer}.` : `The text has ended in state ${state}, so the pattern is not in it. Return n, which is ${n}.`);
+    t.step(state === m ? 'sea.found' : 'sea.none', state === m ? `State ${m} means that the whole pattern matches. The match starts at position \`${i} − ${m} = ${answer}\`.` : `The text has ended in state ${state}, so the pattern is not in it. Return \`n\`, which is ${n}.`);
   });
 }
 
 export default {
-  title: 'Knuth–Morris–Pratt',
+  title: 'Knuth–Morris–Pratt algorithm',
   source: 'https://algs4.cs.princeton.edu/53substring/KMP.java.html',
   section: 'https://algs4.cs.princeton.edu/53substring/',
   file: '53substring/KMP.java',
@@ -151,7 +151,7 @@ export default {
     { name: 'Words', text: 'she sells sea shells\nshell' },
     { name: 'A near miss inside the match', text: 'ABABABABCA\nABABC' },
     { name: 'No match', text: 'ABCABDABCABD\nABCABC' },
-    { name: 'Random', text: randomSearch },
+    { name: 'Random text', text: randomSearch },
   ],
   notes: {
     title: 'Knuth–Morris–Pratt (KMP) substring search',
@@ -163,7 +163,7 @@ export default {
     ],
     watch: [
       'After a mismatch, the characters just read are already known, because they matched the pattern. So everything there is to learn from them can be worked out in advance.',
-      'x follows j through the pattern, one character late. It is always behind, so its column is already filled in when it is needed.',
+      '`x` follows `j` through the pattern, one character late. It is always behind, so its column is already filled in when it is needed.',
       'The links that lead to state 0 are left out of the picture. Every character without a link of its own goes there.',
       'It never looks back at the text, so it can also search data that arrives as a stream. The Boyer–Moore algorithm can\'t.',
       'Boyer–Moore usually skips most of the text and is much faster in practice, but its worst case is worse.',

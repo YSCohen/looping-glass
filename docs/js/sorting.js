@@ -28,11 +28,11 @@ exch(a, i, j): //@exch
     a[j] ← swap //@exch.second
 `;
 export const lessHelp = {
-  'less': 'Is v smaller than w?',
-  'less.ret': 'compareTo is negative when the first key is smaller.',
+  'less': 'Is `v` smaller than `w`?',
+  'less.ret': '`compareTo` is negative when the first key is smaller.',
 };
 export const exchHelp = {
-  'exch': 'Swaps the keys at positions i and j.',
+  'exch': 'Swaps the keys at positions `i` and `j`.',
   'exch.save': 'Save the first key, because the next line overwrites it.',
   'exch.first': 'Copy the second key over the first. For a moment it is in both places.',
   'exch.second': 'Put the saved key in the second place.',

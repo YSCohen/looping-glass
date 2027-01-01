@@ -109,7 +109,7 @@ sort(a, lo, hi): //@sort
     done //@end
 ${stringPseudo}`;
 const help = {
-  'sort': 'Sorts a[lo..hi] without a second array.',
+  'sort': 'Sorts `a[lo..hi]` without a second array.',
   'new.st': 'Subarrays that still have to be sorted. An explicit stack takes the place of recursive calls.',
   'new.first': 'For each character, where its strings start. There are 256 characters, one slot for strings that have ended, and one extra.',
   'new.next': 'For each character, where its next string goes.',
@@ -121,15 +121,15 @@ const help = {
   'pop.d': 'The three numbers come off in the opposite order.',
   'pop.hi': 'The end of the subarray.',
   'pop.lo': 'The start of the subarray.',
-  'cutoff': 'Small subarrays go to insertion sort. The real CUTOFF is 15, which means 16 strings or fewer.',
-  'sort.insertion': 'Finish this subarray with insertion sort, comparing from character d.',
+  'cutoff': 'Small subarrays go to insertion sort. The real `CUTOFF` is 15, which means 16 strings or fewer.',
+  'sort.insertion': 'Finish this subarray with insertion sort, comparing from character `d`.',
   'continue': 'Go on with the next subarray.',
-  'freq.for': 'Look at character d of every string in the subarray.',
-  'freq.char': 'Read character d. Adding 1 turns the −1 of a string that has ended into 0.',
+  'freq.for': 'Look at character `d` of every string in the subarray.',
+  'freq.char': 'Read character `d`. Adding 1 turns the −1 of a string that has ended into 0.',
   'freq': 'Count it one slot further on, so that the next step comes out right.',
-  'sum.lo': 'The subarray starts at lo, so the first group does too.',
+  'sum.lo': 'The subarray starts at `lo`, so the first group does too.',
   'sum.for': 'Go through all the counters from left to right.',
-  'sum': 'Running totals. Afterward, first[c] is where the strings with character c start.',
+  'sum': 'Running totals. Afterward, `first[c]` is where the strings with character `c` start.',
   'sub.if': 'A group with at least two strings has to be sorted by the next character. Strings that have ended are all equal, so they don\'t.',
   'sub.lo': 'Put the group on the stack for later.',
   'sub.hi': 'Its last position.',
@@ -199,7 +199,7 @@ function run(words, t, { cutoff }) {
     for (let c = 1; c <= 257; c++) { sum += at(c); first.set(c, sum); }
     now.counting = false;
     t.set({ i: undefined });
-    t.step('sum', `Add up the counters, so that \`first[c]\` is where the strings with character c start. ${name(chars[0])} starts at ${lo}${chars.length > 1 ? `, and ${name(chars[1])} at ${at(chars[1] + 1)}` : ''}.`);
+    t.step('sum', `Add up the counters, so that \`first[c]\` is where the strings with character \`c\` start. ${name(chars[0])} starts at ${lo}${chars.length > 1 ? `, and ${name(chars[1])} at ${at(chars[1] + 1)}` : ''}.`);
     const groups = chars.map(c => [c, at(c + 1), at(c + 2) - 1]);
     for (const [c, l, h] of groups) if (c >= 0 && h > l) {
       stack.push([l, h, d + 1]);
@@ -253,7 +253,7 @@ export default {
   views: { Both: [stringsView({ name: 'a[]' }), stripView(), tableView()], Strings: [stringsView({ name: 'a[]' })] },
   legend: [['', 'current subarray'], ['U', 'in the right group'], ['cmp', 'current'], ['done', 'final place']],
   parse: text => parseKeys(text, { max: 16, len: 12 }).map(String),
-  input: { label: 'Strings to sort', hint: '2 to 16 strings of up to 12 characters, separated by spaces' },
+  input: { label: 'Strings to sort', hint: '2 to 16 strings of up to 12 characters, separated by spaces.' },
   demos: [
     { name: 'Textbook', text: shells },
     { name: 'One long chain of exchanges', text: 'g a b c d e f' },
@@ -274,7 +274,7 @@ export default {
       'The name comes from the case with three groups, which are like the red, white and blue parts of a flag.',
       'MSD string sort copies the strings to `aux[]` and back. That is simpler, and keeps equal strings in order, but needs a second array.',
       'Recursive MSD needs a new count array for every level. With a stack, two arrays are enough for the whole run.',
-      'This page starts with CUTOFF at 0 so that you can see the exchanges. With the real value of 15, every demo here would go straight to insertion sort.',
+      'This page starts with `CUTOFF` at 0 so that you can see the exchanges. With the real value of 15, every demo here would go straight to insertion sort.',
     ],
   },
 };

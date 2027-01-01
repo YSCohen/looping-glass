@@ -95,29 +95,29 @@ const help = {
   'rk.pat': 'The pattern is needed again only to make sure that a match is real.',
   'rk.R': 'A string is treated as a number in base 256, with one digit for every character.',
   'rk.m': 'The length of the pattern.',
-  'rk.q': 'Hashes are remainders after dividing by q. The real code picks a random prime of 31 bits. This page uses a fixed one, which you can change at the top.',
-  'rk.RM': 'RM is what the first digit of an m-digit number is worth.',
-  'rk.for': 'Multiply by R, m-1 times.',
+  'rk.q': 'Hashes are remainders after dividing by `q`. The real code picks a random prime of 31 bits. This page uses a fixed one, which you can change at the top.',
+  'rk.RM': '`RM` is what the first digit of an `m`-digit number is worth.',
+  'rk.for': 'Multiply by `R`, `m-1` times.',
   'rk.mod': 'Take the remainder each time, so that the number stays small.',
   'rk.hash': 'The number that windows of the text are compared with.',
-  'hash': 'Works out the hash of the first m characters.',
+  'hash': 'Works out the hash of the first `m` characters.',
   'hash.zero': 'Start with 0.',
   'hash.for': 'Go through the characters from left to right.',
   'hash.step': 'Move the digits so far one place to the left, add the new one, and take the remainder.',
-  'hash.return': 'The result is less than q.',
-  'chk': 'Tells whether the pattern really is at position i of the text.',
+  'hash.return': 'The result is less than `q`.',
+  'chk': 'Tells whether the pattern really is at position `i` of the text.',
   'chk.for': 'Compare every character.',
   'chk.if': 'One difference is enough.',
   'chk.false': 'The hashes were equal by accident.',
   'chk.true': 'All the characters are the same.',
-  'sea': 'Returns the position of the first match, or n if there is none.',
+  'sea': 'Returns the position of the first match, or `n` if there is none.',
   'sea.n': 'The length of the text.',
   'sea.short': 'The pattern is longer than the text.',
   'sea.hash': 'The hash of the first window.',
   'sea.first': 'Compare the hashes, and check the characters only if they are equal.',
   'sea.zero': 'The pattern is at the very beginning.',
-  'sea.for': 'i is the next character that comes into the window.',
-  'roll.out': 'Take away what the first character of the window adds. Adding q keeps the result from being negative.',
+  'sea.for': '`i` is the next character that comes into the window.',
+  'roll.out': 'Take away what the first character of the window adds. Adding `q` keeps the result from being negative.',
   'roll.in': 'Move the other digits one place to the left, and add the new character.',
   'sea.offset': 'Where the window starts now.',
   'sea.if': 'Compare the hashes, and check the characters only if they are equal.',
@@ -182,7 +182,7 @@ function run({ txt, pat }, t, { q }) {
   });
   t.call(null, { fn: 'search', vars: { n, m, q, RM, patHash } }, () => {
     const end = (tag, msg, a) => { answer = a; phase = a === n ? 'Not found' : 'Found'; t.step(tag, msg); };
-    if (n < m) { end('sea.short', `The text is shorter than the pattern, so it can't contain it. Return n, which is ${n}.`, n); return; }
+    if (n < m) { end('sea.short', `The text is shorter than the pattern, so it can't contain it. Return \`n\`, which is ${n}.`, n); return; }
     phase = 'Position 0';
     w = 0;
     let h = hash('sea.hash', txt, `Work out the hash of the first ${m} characters.`, h => [`The hash of the first ${m} characters is ${h}.`, {}], j => ({ on: j }));
@@ -205,12 +205,12 @@ function run({ txt, pat }, t, { q }) {
       if (same('sea.if', h)) { end('sea.found', `The pattern is at position ${w}.`, w); return; }
       t.set({ offset: undefined });
     }
-    end('sea.none', `The text has ended without a match. Return n, which is ${n}.`, n);
+    end('sea.none', `The text has ended without a match. Return \`n\`, which is ${n}.`, n);
   });
 }
 
 export default {
-  title: 'Rabin–Karp',
+  title: 'Rabin–Karp algorithm',
   source: 'https://algs4.cs.princeton.edu/53substring/RabinKarp.java.html',
   section: 'https://algs4.cs.princeton.edu/53substring/',
   file: '53substring/RabinKarp.java',
@@ -226,7 +226,7 @@ export default {
     { name: 'Equal hashes, different characters', text: '3141592653589793\n26535', opts: { q: 11 } },
     { name: 'No match', text: 'ABCABDABCABD\nABCABC', opts: { q: 997 } },
     { name: 'A prime as large as in the real code', text: 'FINDINAHAYSTACKNEEDLEINA\nNEEDLE', opts: { q: 2147483647 } },
-    { name: 'Random', text: randomSearch, opts: { q: 997 } },
+    { name: 'Random text', text: randomSearch, opts: { q: 997 } },
   ],
   notes: {
     title: 'Rabin–Karp substring search',

@@ -58,7 +58,7 @@ export function mount(alg) {
   <footer class="play">
     <p id="msg" aria-live="polite"></p>
     <div class="controls">
-      ${control('first', 'Restart')}${alg.actions ? control('prevOp', 'Back to the start of an operation (Shift+←)') : ''}${control('prev', 'Back')}${control('play', 'Play')}${control('next', 'Step')}${alg.actions ? control('nextOp', 'Next operation (Shift+→)') : ''}${control('last', 'Skip to end')}
+      ${control('first', 'Skip to start')}${alg.actions ? control('prevOp', 'Previous operation (Shift+←)') : ''}${control('prev', 'Previous step (←)')}${control('play', 'Play (Space)')}${control('next', 'Next step (→)')}${alg.actions ? control('nextOp', 'Next operation (Shift+→)') : ''}${control('last', 'Skip to end')}
       <span id="track"><input type="range" id="pos" min="0" aria-label="Position in the run"><span id="marks"></span><span id="opname" hidden></span></span><span id="count"></span>
       <label>Speed <select id="speed"><option value="1600">Slow</option><option value="800" selected>Normal</option><option value="280">Fast</option></select></label>
     </div>
@@ -121,7 +121,7 @@ export function mount(alg) {
       $('prevOp').disabled = at === 0;
       $('nextOp').disabled = at === shown.length - 1;
     }
-    $('play').title = $('play').ariaLabel = timer ? 'Pause' : 'Play';
+    $('play').title = $('play').ariaLabel = timer ? 'Pause (Space)' : 'Play (Space)';
     $('play').querySelector('path').setAttribute('d', timer ? ICONS.pause : ICONS.play);
   }
 

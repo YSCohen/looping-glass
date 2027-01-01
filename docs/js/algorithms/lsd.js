@@ -58,20 +58,20 @@ sort(a, w): //@sort
     done //@sort.end
 `;
 const help = {
-  'sort': 'Sorts strings that all have the same length, w.',
+  'sort': 'Sorts strings that all have the same length, `w`.',
   'sort.n': 'The number of strings.',
   'sort.R': 'The number of possible characters.',
   'sort.aux': 'Key-indexed counting needs a second array. It is created once and reused in every pass.',
   'sort.for': 'One pass per character, from the last one to the first.',
   'freq.new': 'One counter per possible character, plus one extra at the start.',
-  'freq.for': 'Look at character d of every string.',
-  'freq': 'Count character c in slot c+1, not in slot c. The shift makes the next step come out right.',
+  'freq.for': 'Look at character `d` of every string.',
+  'freq': 'Count character `c` in slot `c+1`, not in slot `c`. The shift makes the next step come out right.',
   'sum.for': 'Go through all the counters from left to right.',
-  'sum': 'Running totals. Afterward, count[c] is the number of strings whose character is smaller than c, which is where the first c belongs.',
+  'sum': 'Running totals. Afterward, `count[c]` is the number of strings whose character is smaller than `c`, which is where the first `c` belongs.',
   'move.for': 'Go through the strings from top to bottom. This order is what makes the pass stable.',
-  'move': 'count[c] is the next free position for a string with character c. Use it, then move it on by one.',
-  'copy.for': 'Every position of a[] is overwritten.',
-  'copy': 'The strings are now sorted from character d on.',
+  'move': '`count[c]` is the next free position for a string with character `c`. Use it, then move it on by one.',
+  'copy.for': 'Every position of `a[]` is overwritten.',
+  'copy': 'The strings are now sorted from character `d` on.',
   'sort.end': 'Every character has been used, so the array is in ascending order.',
 };
 
@@ -111,7 +111,7 @@ function run(words, t) {
     count = total;
     placed = true;
     t.set({ i: undefined });
-    t.step('sum', `Add up the counters, so that \`count[c]\` is where the first string with character c goes. '${String.fromCharCode(chars[0])}' starts at 0${chars.length > 1 ? ` and '${String.fromCharCode(chars[1])}' at ${at(chars[1])}` : ''}.`);
+    t.step('sum', `Add up the counters, so that \`count[c]\` is where the first string with character \`c\` goes. '${String.fromCharCode(chars[0])}' starts at 0${chars.length > 1 ? `, and '${String.fromCharCode(chars[1])}' at ${at(chars[1])}` : ''}.`);
     for (let i = 0; i < n; i++) {
       const c = code(i), to = at(c);
       aux[to] = a[i];
@@ -154,7 +154,7 @@ export default {
   sideBySide: true,
   views: { Both: [a, aux, table], Strings: [a, aux] },
   legend: [['', 'string'], ['U', 'already moved'], ['cmp', 'current']],
-  input: { label: 'Strings to sort', hint: '2 to 16 strings of the same length, up to 8 characters, separated by spaces' },
+  input: { label: 'Strings to sort', hint: '2 to 16 strings of the same length, up to 8 characters, separated by spaces.' },
   demos: [
     { name: 'Three-letter words', text: 'cot tap bat tub cab rat bag cub rag tag cat rub' },
     { name: 'Textbook: license plates', text: '4PGC938 2IYE230 3CIO720 1ICK750 1OHV845 4JZY524 1ICK750 3CIO720 1OHV845 1OHV845 2RLA629 2RLA629 3ATW723' },
@@ -172,10 +172,10 @@ export default {
     ],
     watch: [
       'The letters beside `aux[]` are the counters. Each one points to where the next string with that character goes, and then moves down by one.',
-      'Characters before d appear faded, because they have not been looked at yet. The strings are in order by the rest.',
-      'Each pass has to be stable. When two strings have the same character d, the earlier passes already put them in the right order.',
+      'Characters before `d` appear faded, because they have not been looked at yet. The strings are in order by the rest.',
+      'Each pass has to be stable. When two strings have the same character `d`, the earlier passes already put them in the right order.',
       'It reads every character of every string, even when the first character would settle the order.',
-      'All strings need the same length. MSD string sort and 3-way string quicksort do not have that limit.',
+      'All strings need the same length. MSD string sort and 3-way string quicksort don\'t have that limit.',
     ],
   },
 };

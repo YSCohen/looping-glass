@@ -27,10 +27,10 @@ middle(first): //@mid
     'mid': 'Finds the middle in one pass, without knowing how long the list is.',
     'mid.slow': 'This one will end up in the middle.',
     'mid.fast': 'This one will end up at the end.',
-    'mid.while': 'Both checks are needed. If fast.next is null, there is no fast.next.next to look at.',
+    'mid.while': 'Both checks are needed. If `fast.next` is null, there is no `fast.next.next` to look at.',
     'mid.one': 'One node per round.',
-    'mid.two': 'Two nodes per round, so fast is always twice as far along as slow.',
-    'mid.return': 'fast has covered the whole list, so slow has covered half of it.',
+    'mid.two': 'Two nodes per round, so `fast` is always twice as far along as `slow`.',
+    'mid.return': '`fast` has covered the whole list, so `slow` has covered half of it.',
   },
 };
 const nth = {
@@ -63,16 +63,16 @@ fromLast(first, n): //@nth
     return behind //@nth.return
 `,
   help: {
-    'nth': 'Finds the nth node from the end in one pass. With n = 0, that is the last node.',
+    'nth': 'Finds the nth node from the end in one pass. With `n = 0`, that is the last node.',
     'nth.ahead': 'This one gets a head start.',
-    'nth.for': 'Open a gap of n nodes.',
+    'nth.for': 'Open a gap of `n` nodes.',
     'nth.gap': 'Follow the link.',
-    'nth.none': 'The list has n nodes or fewer, so no node has n nodes after it.',
-    'nth.behind': 'This one starts only now, n nodes behind.',
-    'nth.while': 'Go on until ahead is at the last node.',
+    'nth.none': 'The list has `n` nodes or fewer, so no node has `n` nodes after it.',
+    'nth.behind': 'This one starts only now, `n` nodes behind.',
+    'nth.while': 'Go on until `ahead` is at the last node.',
     'nth.moveAhead': 'Both move together, so the gap stays the same.',
     'nth.moveBehind': 'Both move together, so the gap stays the same.',
-    'nth.return': 'ahead is at the last node, and behind is n nodes before it.',
+    'nth.return': '`ahead` is at the last node, and `behind` is `n` nodes before it.',
   },
 };
 
@@ -99,7 +99,7 @@ function run(items, t, { find }) {
   }
   let ahead = 0;
   t.stack.push({ fn: 'fromLast', vars: { first: first.k, n: find, ahead: first.k } });
-  t.step('nth.ahead', find ? `Look for the node with ${times(find, 'node')} after it. First, give \`ahead\` a head start.` : 'With n = 0, look for the last node. No head start is needed.', { cmp: first, ptr: { ahead: first } });
+  t.step('nth.ahead', find ? `Look for the node with ${times(find, 'node')} after it. First, give \`ahead\` a head start.` : 'With `n` = 0, look for the last node. No head start is needed.', { cmp: first, ptr: { ahead: first } });
   for (let i = 0; i < find; i++) {
     ahead++;
     t.count('links followed');
@@ -129,7 +129,7 @@ export default {
   source: null, file: null,
   java: part('java'), pseudo: part('pseudo'), help: part('help'), run,
   parse: text => parseItems(text),
-  options: [{ key: 'find', label: 'Find', choices: items => [['middle', 'the middle'], ...Array.from({ length: items.length + 1 }, (_, n) => [n, n === 0 ? 'n = 0, the last' : n === items.length ? `n = ${n}, too far` : `n = ${n}`])] }],
+  options: [{ key: 'find', label: 'Find', choices: items => [['middle', 'The middle'], ...Array.from({ length: items.length + 1 }, (_, n) => [n, n === 0 ? 'n = 0, the last' : n === items.length ? `n = ${n}, too far` : `n = ${n}`])] }],
   helpers: {},
   views: { List: [linkedView()] },
   legend: [['', 'node, with its link on the right'], ['ex', 'slower variable'], ['cmp', 'faster variable'], ['done', 'answer']],

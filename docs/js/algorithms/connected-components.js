@@ -52,22 +52,22 @@ dfs(graph, v): //@dfs
 `;
 const help = {
   'init': 'Gives every vertex the number of its connected component.',
-  'init.marked': 'marked[v] says whether v has been visited.',
-  'init.id': 'id[v] is the number of the component that v belongs to.',
-  'init.size': 'size[c] is the number of vertices in component c. It is indexed by component, not by vertex.',
+  'init.marked': '`marked[v]` says whether `v` has been visited.',
+  'init.id': '`id[v]` is the number of the component that `v` belongs to.',
+  'init.size': '`size[c]` is the number of vertices in component `c`. It is indexed by component, not by vertex.',
   'init.for': 'Try every vertex as a starting point.',
   'init.if': 'A marked vertex already belongs to a component.',
   'init.dfs': 'One search visits exactly the vertices of one component.',
   'init.count': 'That component is complete. The next one gets the next number.',
-  'init.end': 'count is now the number of components. Whether two vertices are connected is a single comparison of their ids.',
-  'dfs': 'Visits v and everything connected to it.',
-  'dfs.mark': 'Mark v first, so that no later call visits it again.',
-  'dfs.id': 'count does not change during a search, so the whole component gets the same number.',
+  'init.end': '`count` is now the number of components. Whether two vertices are connected is a single comparison of their ids.',
+  'dfs': 'Visits `v` and everything connected to it.',
+  'dfs.mark': 'Mark `v` first, so that no later call visits it again.',
+  'dfs.id': '`count` does not change during a search, so the whole component gets the same number.',
   'dfs.size': 'Count the vertex.',
-  'dfs.for': 'Go through the adjacency list of v. algs4 gives the most recently added edge first.',
+  'dfs.for': 'Go through the adjacency list of `v`. algs4 gives the most recently added edge first.',
   'dfs.if': 'Skip vertices that have already been visited.',
-  'dfs.call': 'Visit w now. This call finishes completely before the loop goes on.',
-  'dfs.end': 'Everything reachable from v has been visited, so return to the call that came here.',
+  'dfs.call': 'Visit `w` now. This call finishes completely before the loop goes on.',
+  'dfs.end': 'Everything reachable from `v` has been visited, so return to the call that came here.',
 };
 
 function run(graph, t) {
@@ -131,7 +131,7 @@ export default {
   sideBySide: true,
   views: { Both: [graph, adj, table], Graph: [graph], 'Lists and arrays': [adj, table] },
   legend: [['dim', 'not visited'], ['ex', 'current'], ['', 'waiting for a call to finish'], ['cmp', 'being looked at'], ['done', 'done']],
-  input: { label: 'Edges: two vertices per line', hint: 'Up to 13 vertices, numbered from 0, and 30 edges. Put the number of vertices at the top if some of them have no edges.', rows: 8 },
+  input: { label: 'Edges: two vertices', hint: 'One edge per line. Up to 13 vertices, numbered from 0, and 30 edges. Put the number of vertices at the top if some of them have no edges.', rows: 8 },
   demos: [
     { name: 'Textbook (tinyG)', text: tinyG },
     { name: 'One component (tinyCG)', text: tinyCG },

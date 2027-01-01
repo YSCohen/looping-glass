@@ -58,16 +58,16 @@ const help = {
   'init': 'Finds a minimum spanning tree: edges that connect every vertex, with the smallest possible total weight.',
   'sort.new': 'Room for every edge of the graph.',
   'sort.t': 'The next free position.',
-  'sort.for': 'edges() gives each edge once.',
+  'sort.for': '`edges()` gives each edge once.',
   'sort.add': 'Copy the edge into the array.',
   'sort': 'Edges compare by weight. After this line, the order never changes.',
   'uf': 'Union-find keeps track of which vertices are already connected by the chosen edges.',
-  'for': 'Go from the lightest edge to the heaviest. A spanning tree always has V-1 edges, so stop when there are that many.',
+  'for': 'Go from the lightest edge to the heaviest. A spanning tree always has `V-1` edges, so stop when there are that many.',
   'edge': 'The lightest edge that has not been looked at.',
   'v': 'One end of the edge.',
   'w': 'The other end.',
-  'if': 'If v and w are already connected, the edge would close a cycle. Then it is the heaviest edge of that cycle, so the tree does not need it.',
-  'union': 'v and w are now connected, and so is everything connected to them.',
+  'if': 'If `v` and `w` are already connected, the edge would close a cycle. Then it is the heaviest edge of that cycle, so the tree does not need it.',
+  'union': '`v` and `w` are now connected, and so is everything connected to them.',
   'add': 'This is the lightest edge between its two pieces, so it belongs in a minimum spanning tree.',
   'weight': 'Add up the total weight.',
   'end': 'A sanity check, which only runs when Java assertions are turned on.',
@@ -135,7 +135,7 @@ export const mstDemos = [
   { name: 'Not connected', text: '7\n7\n0 1 3\n1 2 1\n0 2 2\n3 4 4\n4 5 2\n5 6 1\n3 6 5' },
   { name: 'Random graph', text: () => randomGraph({ V: 9, extra: 8, weighted: true }) },
 ];
-export const mstInput = { label: 'Edges: two vertices and a weight', hint: 'One edge per line. Up to 13 vertices, numbered from 0, and 30 edges. The two counts at the top, as in the algs4 data files, are optional.', rows: 8 };
+export const mstInput = { label: 'Edges: two vertices, weight', hint: 'One edge per line. Up to 13 vertices, numbered from 0, and 30 edges. The two counts at the top, as in the algs4 data files, are optional.', rows: 8 };
 export const mstParse = text => parseGraph(text, { directed: false });
 
 const view = graphView(), strip = stripView(), table = tableView();

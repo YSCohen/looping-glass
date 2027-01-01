@@ -63,22 +63,22 @@ less(v, w): //@less
 ${exchPseudo}`;
 
 export const partitionHelp = {
-  'part': 'Rearranges a[lo..hi] around one of its keys, the pivot, and returns where the pivot ends up.',
-  'part.i': 'i scans from the left. It is moved before each use, so it starts one position early.',
-  'part.j': 'j scans from the right. It also starts one position early, just past the end.',
+  'part': 'Rearranges `a[lo..hi]` around one of its keys, the pivot, and returns where the pivot ends up.',
+  'part.i': '`i` scans from the left. It is moved before each use, so it starts one position early.',
+  'part.j': '`j` scans from the right. It also starts one position early, just past the end.',
   'part.v': 'The pivot is the first key. The shuffle beforehand makes that a random choice.',
   'part.while': 'Repeat until the two scans meet.',
-  'part.up': '++i moves i first and then uses it. Keep going past keys smaller than the pivot, and stop at one that belongs on the right.',
-  'part.upEnd': 'Do not run off the right end of the subarray.',
-  'part.down': '--j moves j first and then uses it. Keep going past keys larger than the pivot, and stop at one that belongs on the left.',
-  'part.downEnd': 'This never matters. The scan always stops at the pivot itself, which is at a[lo].',
+  'part.up': '`++i` moves `i` first and then uses it. Keep going past keys smaller than the pivot, and stop at one that belongs on the right.',
+  'part.upEnd': 'Don\'t run off the right end of the subarray.',
+  'part.down': '`--j` moves `j` first and then uses it. Keep going past keys larger than the pivot, and stop at one that belongs on the left.',
+  'part.downEnd': 'This never matters. The scan always stops at the pivot itself, which is at `a[lo]`.',
   'part.cross': 'The scans have met or crossed, so every key is on a correct side.',
   'part.exch': 'Both keys are on the wrong side, or equal to the pivot. Swap them.',
-  'part.pivot': 'j is at the last key that is not larger than the pivot. Swapping it with the pivot puts the pivot between the two parts.',
-  'part.return': 'The pivot is at position j, which is its final place.',
-  'less': 'Is v smaller than w?',
+  'part.pivot': '`j` is at the last key that is not larger than the pivot. Swapping it with the pivot puts the pivot between the two parts.',
+  'part.return': 'The pivot is at position `j`, which is its final place.',
+  'less': 'Is `v` smaller than `w`?',
   'less.same': 'A shortcut for when both are the same object.',
-  'less.ret': 'compareTo is negative when the first key is smaller.',
+  'less.ret': '`compareTo` is negative when the first key is smaller.',
   ...exchHelp,
 };
 

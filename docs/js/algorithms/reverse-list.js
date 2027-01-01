@@ -31,12 +31,12 @@ reverse(first): //@rev
     'rev': 'Turns every link around. No node moves, and no new nodes are made.',
     'rev.previous': 'Nothing comes before the first node, so its link will be null in the end.',
     'rev.current': 'The node whose link is turned next.',
-    'rev.while': 'current is null after the last node.',
+    'rev.while': '`current` is null after the last node.',
     'rev.next': 'The next line overwrites this link, and it is the only way to the rest of the list. So save it first.',
     'rev.turn': 'The node now leads back to the one before it.',
     'rev.movePrev': 'Everything up to this node is already reversed.',
     'rev.moveCur': 'Go on with the rest of the list.',
-    'rev.return': 'current has run off the end, so previous is the old last node.',
+    'rev.return': '`current` has run off the end, so `previous` is the old last node.',
   },
 };
 const recursive = {
@@ -61,12 +61,12 @@ reverse(first): //@rev
     return last //@rev.return
 `,
   help: {
-    'rev': 'Reverses the list that begins at first.',
+    'rev': 'Reverses the list that begins at `first`.',
     'rev.base': 'A list with one node is its own reverse.',
     'rev.second': 'After the call, this will be the last node of the reversed part.',
-    'rev.call': 'Reverse everything after first. Trust the call to do it, and then only first is left to attach.',
-    'rev.turn': 'first still leads to second, so second can be reached even though it is now at the end.',
-    'rev.cut': 'first is the last node now. Without this line, first and second would lead to each other forever.',
+    'rev.call': 'Reverse everything after `first`. Trust the call to do it, and then only `first` is left to attach.',
+    'rev.turn': '`first` still leads to `second`, so `second` can be reached even though it is now at the end.',
+    'rev.cut': '`first` is the last node now. Without this line, `first` and `second` would lead to each other forever.',
     'rev.return': 'The old last node is the new first one. Every call hands back the same node.',
   },
 };
@@ -128,7 +128,7 @@ export default {
   source: null, file: null,
   java: pickHow('java'), pseudo: pickHow('pseudo'), help: pickHow('help'), run,
   parse: text => parseItems(text),
-  options: [{ key: 'how', label: 'With', choices: [['loop', 'a loop'], ['recursion', 'recursion']] }],
+  options: [{ key: 'how', label: 'With', choices: [['loop', 'A loop'], ['recursion', 'Recursion']] }],
   helpers: {},
   views: { List: [linkedView()] },
   legend: [['', 'node, with its link on the right'], ['cmp', 'current node'], ['ex', 'changing'], ['done', 'reversed']],

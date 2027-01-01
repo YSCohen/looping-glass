@@ -38,7 +38,7 @@ const help = {
   'main.shuffle': 'A random order makes the slow case very unlikely. This page skips the shuffle, so that a run is the same every time.',
   'main.sort': 'Sort the whole array.',
   'main.end': 'The array is in ascending order.',
-  'sort': 'Sorts a[lo..hi].',
+  'sort': 'Sorts `a[lo..hi]`.',
   'sort.base': 'A subarray with one key, or none, is already sorted.',
   'sort.part': 'Put one key in its final place, with smaller keys before it and larger keys after it.',
   'sort.left': 'Sort the keys before the pivot.',
@@ -88,7 +88,7 @@ export default {
   helpers: { partition: true, less: false, exch: false },
   views, legend,
   parse: text => parseKeys(text, { max: 16 }),
-  input: { label: 'Keys to sort', hint: '2 to 16 words or numbers, separated by spaces' },
+  input: { label: 'Keys to sort', hint: '2 to 16 words or numbers, separated by spaces.' },
   demos: [
     { name: 'Textbook (already shuffled)', text: 'K R A T E L E P U I M Q C X O S' },
     { name: 'Already sorted (worst case)', text: 'A B C D E F G H I J' },
@@ -102,7 +102,7 @@ export default {
   notes: {
     about: 'Puts an array in order. It picks one key as the pivot, moves smaller keys to its left and larger keys to its right, and then sorts the two parts the same way.',
     facts: [
-      ['Time', 'About 1.39 n log₂ n compares on average. O(n²) in the worst case, which the shuffle makes very unlikely.'],
+      ['Time', 'About 1.39 n lg n compares on average. O(n²) in the worst case, which the shuffle makes very unlikely.'],
       ['Extra memory', 'O(log n) on average, for the call stack.'],
       ['Stable', 'No. Partitioning moves keys over long distances.'],
     ],

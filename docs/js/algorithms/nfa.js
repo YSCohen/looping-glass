@@ -283,7 +283,7 @@ export default {
     { name: 'Dots', text: '.*N.T.*\nSENATE' },
     { name: 'Three choices', text: 'A|(B|C)\nC' },
     { name: 'A star that matches nothing', text: 'AB*C\nAC' },
-    { name: 'Random', text: random },
+    { name: 'Random text', text: random },
   ],
   notes: {
     title: 'Regular expression matching with a nondeterministic finite automaton (NFA)',

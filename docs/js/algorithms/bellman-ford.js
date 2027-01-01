@@ -121,45 +121,45 @@ findNegativeCycle(): //@neg
             stop //@cyc.return
 `;
 const help = {
-  'sp': 'Finds a shortest path from s to every other vertex it can reach. Weights can be negative.',
-  'sp.dist': 'distTo[v] is the length of the shortest path from s to v found so far.',
-  'sp.edge': 'edgeTo[v] is the last edge on that path.',
-  'sp.on': 'onQueue[v] keeps a vertex from being in the queue twice.',
+  'sp': 'Finds a shortest path from `s` to every other vertex it can reach. Weights can be negative.',
+  'sp.dist': '`distTo[v]` is the length of the shortest path from `s` to `v` found so far.',
+  'sp.edge': '`edgeTo[v]` is the last edge on that path.',
+  'sp.on': '`onQueue[v]` keeps a vertex from being on the queue twice.',
   'sp.each': 'Set up every vertex.',
   'sp.inf': 'Infinity means that no path has been found yet.',
   'sp.weights': 'Throws an exception if a weight is infinite or not a number.',
-  'sp.vertex': 'Throws an exception if s is not one of the vertices.',
-  'sp.zero': 'The empty path from s to itself has length 0.',
+  'sp.vertex': 'Throws an exception if `s` is not one of the vertices.',
+  'sp.zero': 'The empty path from `s` to itself has length 0.',
   'sp.queue': 'Vertices whose distance has changed since their edges were last relaxed.',
-  'sp.start': 'Only s has a distance so far.',
-  'sp.startOn': 'It is in the queue.',
+  'sp.start': 'Only `s` has a distance so far.',
+  'sp.startOn': 'It is on the queue.',
   'sp.until': 'How many more edges to look at before checking for a negative cycle.',
   'sp.while': 'When the queue is empty, no edge can improve anything.',
   'sp.take': 'The vertex that has been waiting the longest.',
-  'sp.off': 'It can go back into the queue if its distance changes again.',
+  'sp.off': 'It can go back on the queue if its distance changes again.',
   'sp.relax': 'Its distance has changed, so its edges may lead to shorter paths now.',
   'sp.minus': 'Count the edges that were just relaxed.',
-  'sp.if': 'Checking takes time proportional to V, so it is done only once for every V edges.',
-  'sp.check': 'Look for a cycle in edgeTo[].',
+  'sp.if': 'Checking takes time proportional to `V`, so it is done only once for every `V` edges.',
+  'sp.check': 'Look for a cycle in `edgeTo[]`.',
   'sp.reset': 'Start counting again.',
   'sp.last': 'The cycle may have been closed after the last check.',
   'sp.end': 'The distances are final, or there is a negative cycle.',
-  'rx': 'Relaxes every edge that leaves v.',
+  'rx': 'Relaxes every edge that leaves `v`.',
   'rx.for': 'algs4 gives the most recently added edge first.',
-  'rx.w': 'The edge goes from v to w.',
-  'rx.if': 'Compare the best distance to w so far with the distance through v. EPSILON makes up for rounding errors.',
-  'rx.dist': 'The path through v is shorter, so record its length.',
-  'rx.edge': 'Record that the best path to w now arrives along e.',
-  'rx.on': 'If w is already waiting, its new distance will be used when its turn comes.',
-  'rx.add': 'The edges that leave w have to be relaxed again.',
-  'rx.set': 'w is in the queue now.',
-  'neg': 'Without a negative cycle, the edges in edgeTo[] form a tree. Looks for a cycle among them.',
+  'rx.w': 'The edge goes from `v` to `w`.',
+  'rx.if': 'Compare the best distance to `w` so far with the distance through `v`. `EPSILON` makes up for rounding errors.',
+  'rx.dist': 'The path through `v` is shorter, so record its length.',
+  'rx.edge': 'Record that the best path to `w` now arrives along `e`.',
+  'rx.on': 'If `w` is already waiting, its new distance will be used when its turn comes.',
+  'rx.add': 'The edges that leave `w` have to be relaxed again.',
+  'rx.set': '`w` is on the queue now.',
+  'neg': 'Without a negative cycle, the edges in `edgeTo[]` form a tree. Looks for a cycle among them.',
   'neg.V': 'The number of vertices.',
-  'neg.root': 'root[v] says which search came through v.',
+  'neg.root': '`root[v]` says which search came through `v`.',
   'neg.each': 'Set up every vertex.',
   'neg.none': '−1 means that no search has been there.',
   'neg.for': 'Try every vertex as a starting point.',
-  'neg.start': 'Begin at s.',
+  'neg.start': 'Begin at `s`.',
   'neg.while': 'Go back until there is no edge, or until a place that a search has already been to.',
   'neg.mark': 'This search has been here.',
   'neg.back': 'Follow the last edge back to where it comes from.',
@@ -170,7 +170,7 @@ const help = {
   'cyc.push': 'Add an edge.',
   'cyc.back': 'Go on to the one before it.',
   'cyc.while': 'Stop when the cycle is closed.',
-  'cyc.set': 'From now on, hasNegativeCycle() is true.',
+  'cyc.set': 'From now on, `hasNegativeCycle()` is true.',
   'cyc.return': 'One cycle is enough.',
 };
 
@@ -228,13 +228,13 @@ function run(graph, t, { s }) {
   queue.push(s);
   let left = V;
   t.set({ edgesUntilCheck: left });
-  t.step('sp.start', `Put ${s} in the queue.`, { cmp: [s], qc: [s] });
+  t.step('sp.start', `Put ${s} on the queue.`, { cmp: [s], qc: [s] });
   while (queue.length && !cycle) {
     const v = x.cur = queue.shift();
     phase = `Vertex ${v}`;
     t.set({ v });
     t.count('vertices relaxed');
-    t.step('sp.take', `Take ${v} from the queue. Its distance is ${D(v)}.${was[v] ? ` It has been here before, and its distance has improved since.` : ''}`, { qc: [v] });
+    t.step('sp.take', `Take ${v} off the queue. Its distance is ${D(v)}.${was[v] ? ` It has been here before, and its distance has improved since.` : ''}`, { qc: [v] });
     was[v]++;
     t.call('sp.relax', {
       helper: 'relax', fn: 'relax', vars: { v },
@@ -254,7 +254,7 @@ function run(graph, t, { s }) {
         t.step('rx.dist', `Through ${v}, the distance to ${w} is ${calc}, which is shorter than \`${fmt(old)}\`. Record it.`, { cmp: [w], dc: [w], ec: [w] });
         const waiting = queue.includes(w);
         if (!waiting) queue.push(w);
-        t.step(waiting ? 'rx.if' : 'rx.add', waiting ? `${w} is already in the queue.` : `${w} has a new distance, so put it in the queue.`, { cmp: [w], qc: [w] });
+        t.step(waiting ? 'rx.if' : 'rx.add', waiting ? `${w} is already on the queue.` : `${w} has a new distance, so put it on the queue.`, { cmp: [w], qc: [w] });
         x.seen.add(i);
       }
       now = null;
@@ -293,7 +293,7 @@ export default {
   options: [{ key: 's', label: 'Source', choices: sources }],
   helpers: { relax: true, findNegativeCycle: false },
   views: { Both: [view, strip, table], Graph: [view], Arrays: [strip, table] },
-  legend: [['dim', 'not reached'], ['', 'in the queue'], ['ex', 'current, or in the cycle'], ['cmp', 'being looked at'], ['done', 'not in the queue']],
+  legend: [['dim', 'not reached'], ['', 'on the queue'], ['ex', 'current, or in the cycle'], ['cmp', 'being looked at'], ['done', 'not on the queue']],
   input: { label: 'Edges: from, to, weight', hint: 'One edge per line. Up to 13 vertices, numbered from 0, and 30 edges. The two counts at the top, as in the algs4 data files, are optional.', rows: 8 },
   demos: [
     { name: 'Negative weights (tinyEWDn)', text: reweigh({ '6 2': '-1.20', '6 0': '-1.40', '6 4': '-1.25' }), opts: { s: 0 } },
@@ -313,7 +313,7 @@ export default {
       ['Requires', 'No negative cycles that can be reached from the source. If there is one, the algorithm finds it.'],
     ],
     watch: [
-      'Dijkstra\'s algorithm relaxes each vertex once. Here a vertex goes back into the queue every time its distance improves.',
+      'Dijkstra\'s algorithm relaxes each vertex once. Here a vertex goes back on the queue every time its distance improves.',
       'A vertex whose distance hasn\'t changed doesn\'t have to be relaxed again. The queue keeps track of that.',
       'With a negative cycle, the distances around it would keep improving forever. That is why the algorithm has to check for one.',
       'The check only looks at `edgeTo[]`, which has at most one edge per vertex. That makes it cheap.',

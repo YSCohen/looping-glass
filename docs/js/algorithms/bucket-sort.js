@@ -58,21 +58,21 @@ insertion(list): //@ins
             exchange list[j] and list[j-1] //@ins.swap
 `,
   help: {
-    'sort': 'Sorts whole numbers from 0 to k-1 by first splitting them into m ranges.',
+    'sort': 'Sorts whole numbers from 0 to `k-1` by first splitting them into `m` ranges.',
     'sort.n': 'The number of keys.',
-    'sort.buckets': 'One list per bucket. Java needs the cast because it cannot create arrays of a generic type.',
+    'sort.buckets': 'One list per bucket. Java needs the cast because it can\'t create arrays of a generic type.',
     'sort.make': 'Set up every bucket.',
     'sort.empty': 'Each bucket starts empty.',
     'put.for': 'Look at every key once.',
-    'put': 'a[i] / k says how far along the range the key is, and multiplying by m turns that into a bucket. The multiplication comes first because integer division drops the fraction. Adding at the end keeps equal keys in order.',
-    'out.i': 'The next position of a[] to fill.',
+    'put': '`a[i] / k` says how far along the range the key is, and multiplying by `m` turns that into a bucket. The multiplication comes first because integer division drops the fraction. Adding at the end keeps equal keys in order.',
+    'out.i': 'The next position of `a[]` to fill.',
     'out.for': 'Go through the buckets from the lowest range to the highest.',
     'out.sort': 'Different keys can share a bucket, so each bucket has to be sorted.',
     'out.inner': 'Take the keys in order.',
     'out': 'Everything in this bucket is smaller than everything in the next one, so the buckets just follow each other.',
     'sort.end': 'The array is in ascending order.',
     'ins': 'Insertion sort works well here, because buckets are usually tiny.',
-    'ins.for': 'Everything before i is in order. Insert the next key into it.',
+    'ins.for': 'Everything before `i` is in order. Insert the next key into it.',
     'ins.inner': 'Move the key toward the front while it is smaller than the one before it.',
     'ins.swap': 'Swap the two keys.',
   },
@@ -153,25 +153,25 @@ insertion(a, lo, hi): //@ins
             exchange a[j] and a[j-1] //@ins.swap
 `,
   help: {
-    'sort': 'Sorts whole numbers from 0 to k-1 by first splitting them into m ranges.',
+    'sort': 'Sorts whole numbers from 0 to `k-1` by first splitting them into `m` ranges.',
     'sort.n': 'The number of keys.',
     'sort.count': 'One counter per bucket, plus one extra at the start.',
     'sort.aux': 'All the buckets share this one array, one after the other.',
     'freq.for': 'Look at every key once.',
-    'freq': 'a[i] * m / k is the bucket of the key. Count bucket b in slot b+1, not in slot b. The shift makes the next step come out right.',
+    'freq': '`a[i] * m / k` is the bucket of the key. Count bucket `b` in slot `b+1`, not in slot `b`. The shift makes the next step come out right.',
     'sum.for': 'Go through the counters from left to right.',
-    'sum': 'Running totals. Afterward, count[b] is the number of keys in the buckets before b, which is where bucket b starts.',
+    'sum': 'Running totals. Afterward, `count[b]` is the number of keys in the buckets before `b`, which is where bucket `b` starts.',
     'move.for': 'Go through the keys from left to right. This order keeps equal keys in order.',
-    'move': 'count[b] is the next free position in bucket b. Use it, then move it on by one.',
-    'copy.for': 'Every position of a[] is overwritten.',
+    'move': '`count[b]` is the next free position in bucket `b`. Use it, then move it on by one.',
+    'copy.for': 'Every position of `a[]` is overwritten.',
     'copy': 'The buckets are now in the right order, but the keys inside them are not.',
     'sub.lo': 'The first bucket starts at position 0.',
     'sub.for': 'Go through the buckets from the lowest range to the highest.',
-    'sub.sort': 'Different keys can share a bucket, so each bucket has to be sorted. count[b] started at the beginning of bucket b and moved on once for every key, so now it is just past the end.',
+    'sub.sort': 'Different keys can share a bucket, so each bucket has to be sorted. `count[b]` started at the beginning of bucket `b` and moved on once for every key, so now it is just past the end.',
     'sub.next': 'The next bucket starts where this one ends.',
     'sort.end': 'The array is in ascending order.',
-    'ins': 'Insertion sort works well here, because buckets are usually tiny. Position hi is not part of the bucket.',
-    'ins.for': 'Everything in the bucket before i is in order. Insert the next key into it.',
+    'ins': 'Insertion sort works well here, because buckets are usually tiny. Position `hi` is not part of the bucket.',
+    'ins.for': 'Everything in the bucket before `i` is in order. Insert the next key into it.',
     'ins.inner': 'Move the key toward the front of the bucket while it is smaller than the one before it.',
     'ins.swap': 'Exchange the two keys.',
     ...exchHelp,
@@ -213,7 +213,7 @@ function runCounting({ k, keys }, t, m) {
     count[b + 1] += count[b];
     placed = b === m - 1;
     t.set({ b });
-    t.step('sum', `\`count[${b + 1}]\` becomes ${was} + ${count[b]} = ${count[b + 1]}. ${b + 1 < m ? `Bucket ${b + 1} starts at position ${count[b + 1]}.` : 'That is the total number of keys.'}`, { c: [b + 1], cc: [b] });
+    t.step('sum', `\`count[${b + 1}]\` becomes \`${was} + ${count[b]} = ${count[b + 1]}\`. ${b + 1 < m ? `Bucket ${b + 1} starts at position ${count[b + 1]}.` : 'That is the total number of keys.'}`, { c: [b + 1], cc: [b] });
   }
   t.set({ b: undefined });
   phase = 'Move';
@@ -334,7 +334,7 @@ function parse(text) {
   if (bad) throw Error(`"${bad}" is not a whole number.`);
   const [k, ...keys] = w.map(Number);
   if (keys.length < 2) throw Error('Enter k first, and then at least 2 keys.');
-  if (keys.length > 16) throw Error('Use at most 16 keys, so the picture stays readable.');
+  if (keys.length > 16) throw Error('Use at most 16 keys, so that the picture stays readable.');
   if (k > 10000) throw Error('Use a k of 10000 or less.');
   const out = keys.find(x => x >= k);
   if (out != null) throw Error(`${out} is too big. Keys have to be smaller than k, which is ${k}.`);

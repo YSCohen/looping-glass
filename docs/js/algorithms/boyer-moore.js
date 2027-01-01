@@ -65,16 +65,16 @@ const help = {
   'bm.new': 'A copy of the pattern.',
   'bm.copyFor': 'Go through the pattern.',
   'bm.copy': 'Copy each character.',
-  'bm.right': 'right[c] will be the last position of c in the pattern.',
+  'bm.right': '`right[c]` will be the last position of `c` in the pattern.',
   'bm.chars': 'Go through all 256 characters.',
-  'bm.none': '−1 means that c is not in the pattern.',
+  'bm.none': '−1 means that `c` is not in the pattern.',
   'bm.for': 'Go through the pattern from left to right.',
   'bm.set': 'A later position replaces an earlier one, so the last one stays.',
-  'sea': 'Returns the position of the first match, or n if there is none.',
+  'sea': 'Returns the position of the first match, or `n` if there is none.',
   'sea.m': 'The length of the pattern.',
   'sea.n': 'The length of the text.',
   'sea.skip': 'How far to move the pattern.',
-  'sea.for': 'The pattern is lined up with position i of the text.',
+  'sea.for': 'The pattern is lined up with position `i` of the text.',
   'sea.zero': 'It stays 0 if all the characters match.',
   'sea.back': 'Compare from right to left.',
   'sea.if': 'Compare one character of the pattern with the one above it.',
@@ -139,12 +139,12 @@ function run({ txt, pat }, t) {
     answer = n;
     phase = 'Not found';
     t.set({ i, j: undefined });
-    t.step('sea.none', `The pattern no longer fits in the rest of the text, so it is not there. Return n, which is ${n}.`);
+    t.step('sea.none', `The pattern no longer fits in the rest of the text, so it is not there. Return \`n\`, which is ${n}.`);
   });
 }
 
 export default {
-  title: 'Boyer–Moore',
+  title: 'Boyer–Moore algorithm',
   source: 'https://algs4.cs.princeton.edu/53substring/BoyerMoore.java.html',
   section: 'https://algs4.cs.princeton.edu/53substring/',
   file: '53substring/BoyerMoore.java',
@@ -159,7 +159,7 @@ export default {
     { name: 'The last one is too far right', text: 'ACBBCABCABCB\nABCB' },
     { name: 'Nearly every character compared (worst case)', text: 'AAAAAAAAAAAA\nBAAA' },
     { name: 'No match', text: 'she sells sea shells\nshore' },
-    { name: 'Random', text: randomSearch },
+    { name: 'Random text', text: randomSearch },
   ],
   notes: {
     title: 'Boyer–Moore substring search',

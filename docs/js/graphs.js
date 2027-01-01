@@ -18,8 +18,8 @@ export function parseGraph(text, { maxV = 13, maxE = 30, weighted = true, direct
   const most = Math.max(...E.flatMap(e => [e.v, e.w]));
   if (singles && most >= V) throw Error(`Vertex ${most} is too big. With ${V} vertices, they are numbered 0 to ${V - 1}.`);
   V ||= most + 1;
-  if (V > maxV) throw Error(`Use at most ${maxV} vertices, numbered from 0, so the picture stays readable.`);
-  if (E.length > maxE) throw Error(`Use at most ${maxE} edges, so the picture stays readable.`);
+  if (V > maxV) throw Error(`Use at most ${maxV} vertices, numbered from 0, so that the picture stays readable.`);
+  if (E.length > maxE) throw Error(`Use at most ${maxE} edges, so that the picture stays readable.`);
   return { V, E, directed, weighted, pos: layouts.get(shape(V, E)) ?? circle(V) };
 }
 
