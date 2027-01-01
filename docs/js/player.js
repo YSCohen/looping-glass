@@ -119,7 +119,7 @@ export function mount(alg) {
     $('next').disabled = $('last').disabled = at === shown.length - 1;
     if (alg.actions) {
       $('prevOp').disabled = at === 0;
-      $('nextOp').disabled = at >= starts.at(-1);
+      $('nextOp').disabled = at === shown.length - 1;
     }
     $('play').title = $('play').ariaLabel = timer ? 'Pause' : 'Play';
     $('play').querySelector('path').setAttribute('d', timer ? ICONS.pause : ICONS.play);
@@ -171,8 +171,9 @@ export function mount(alg) {
   function go(i) { at = Math.max(0, Math.min(shown.length - 1, i)); render(); }
   function manual(i) { stop(); go(i); }
   // To the start of this operation, or of the one before if already there.
+  // Forward from the last operation goes to the end of the run.
   const prevOp = () => manual(starts.findLast(i => i < at) ?? 0);
-  const nextOp = () => manual(starts.find(i => i > at) ?? at);
+  const nextOp = () => manual(starts.find(i => i > at) ?? shown.length - 1);
   // Name the operation under the pointer. On the row of marks that is the nearest mark, which
   // lights up, and a click goes there. On the slider a click goes to the exact step instead.
   function nameOp(e) {
