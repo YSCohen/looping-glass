@@ -14,10 +14,12 @@ const java = text => text.replace(JAVA, (all, comment, literal, keyword, type) =
 // Playback symbols, as paths in a 16 by 16 box.
 const ICONS = {
   first: 'M2 2h2.5v12H2zM14 2v12L5.5 8z',
+  prevOp: 'M7.5 2L9 3.5 4.5 8 9 12.5 7.5 14l-6-6zM13 2l1.5 1.5L10 8l4.5 4.5L13 14 7 8z',
   prev: 'M10.5 2L12 3.5 7.5 8l4.5 4.5-1.5 1.5-6-6z',
   play: 'M4 2v12l9.5-6z',
   pause: 'M3.5 2H7v12H3.5zM9 2h3.5v12H9z',
   next: 'M5.5 2L4 3.5 8.5 8 4 12.5 5.5 14l6-6z',
+  nextOp: 'M8.5 2L7 3.5 11.5 8 7 12.5 8.5 14l6-6zM3 2L1.5 3.5 6 8l-4.5 4.5L3 14l6-6z',
   last: 'M11.5 2H14v12h-2.5zM2 2v12l8.5-6z',
 };
 const control = (id, name) => `<button id="${id}" title="${name}" aria-label="${name}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[id]}"/></svg></button>`;
@@ -56,8 +58,8 @@ export function mount(alg) {
   <footer class="play">
     <p id="msg" aria-live="polite"></p>
     <div class="controls">
-      ${control('first', 'Restart')}${control('prev', 'Back')}${control('play', 'Play')}${control('next', 'Step')}${control('last', 'Skip to end')}
-      <input type="range" id="pos" min="0" aria-label="Position in the run"><span id="count"></span>
+      ${control('first', 'Restart')}${alg.actions ? control('prevOp', 'Back to the start of an operation (Shift+←)') : ''}${control('prev', 'Back')}${control('play', 'Play')}${control('next', 'Step')}${alg.actions ? control('nextOp', 'Next operation (Shift+→)') : ''}${control('last', 'Skip to end')}
+      <span id="track"><input type="range" id="pos" min="0" aria-label="Position in the run"><span id="marks"></span><span id="opname" hidden></span></span><span id="count"></span>
       <label>Speed <select id="speed"><option value="1600">Slow</option><option value="800" selected>Normal</option><option value="280">Fast</option></select></label>
     </div>
   </footer>
@@ -84,7 +86,7 @@ export function mount(alg) {
   const all = q => [...document.querySelectorAll(q)];
   const followed = new Set(Object.keys(alg.helpers).filter(h => alg.helpers[h]));
   const opts = {};
-  let input, source = '', steps = [], shown = [], at = 0, timer = 0;
+  let input, source = '', steps = [], shown = [], starts = [], at = 0, timer = 0;
   let lang = localStorage.getItem('lang') ?? 'java', view = Object.keys(alg.views)[0], draws = [], pinned = null;
 
   // ---- drawing ----
@@ -115,6 +117,10 @@ export function mount(alg) {
     $('count').textContent = `${at + 1} / ${shown.length}`;
     $('first').disabled = $('prev').disabled = at === 0;
     $('next').disabled = $('last').disabled = at === shown.length - 1;
+    if (alg.actions) {
+      $('prevOp').disabled = at === 0;
+      $('nextOp').disabled = at >= starts.at(-1);
+    }
     $('play').title = $('play').ariaLabel = timer ? 'Pause' : 'Play';
     $('play').querySelector('path').setAttribute('d', timer ? ICONS.pause : ICONS.play);
   }
@@ -164,6 +170,27 @@ export function mount(alg) {
   function stop() { clearTimeout(timer); timer = 0; }
   function go(i) { at = Math.max(0, Math.min(shown.length - 1, i)); render(); }
   function manual(i) { stop(); go(i); }
+  // To the start of this operation, or of the one before if already there.
+  const prevOp = () => manual(starts.findLast(i => i < at) ?? 0);
+  const nextOp = () => manual(starts.find(i => i > at) ?? at);
+  // Name the operation under the pointer. On the row of marks that is the nearest mark, which
+  // lights up, and a click goes there. On the slider a click goes to the exact step instead.
+  function nameOp(e) {
+    const box = $('marks').getBoundingClientRect(), last = Math.max(1, shown.length - 1);
+    const x = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)), far = i => Math.abs(i / last - x);
+    const onMarks = !e.buttons && $('marks').contains(e.target);
+    const start = onMarks ? starts.reduce((a, b) => far(b) < far(a) ? b : a) : starts.findLast(i => i <= Math.round(x * last));
+    const left = 100 * (onMarks ? start / last : x);
+    light(onMarks ? start : null);
+    $('opname').hidden = false;
+    $('opname').textContent = steps[shown[start]].state.phase || 'start';
+    $('opname').style.left = left + '%';
+    $('opname').style.transform = `translateX(-${left}%)`; // stays inside the timeline
+    return start;
+  }
+  function light(start) {
+    [...$('marks').children].forEach((m, i) => m.classList.toggle('on', starts[i] === start));
+  }
   function tick() {
     timer = at < shown.length - 1 ? setTimeout(() => {
       at++;
@@ -182,6 +209,10 @@ export function mount(alg) {
     const here = shown[at] ?? 0;
     shown = visible(steps, followed);
     at = Math.max(0, shown.findLastIndex(i => i <= here));
+    if (alg.actions) {
+      starts = shown.flatMap((s, i) => i === 0 || steps[s].op !== steps[shown[i - 1]].op ? [i] : []);
+      $('marks').innerHTML = starts.map(i => `<i style="left:${100 * i / Math.max(1, shown.length - 1)}%"></i>`).join('');
+    }
     const reachable = new Set(steps.filter(s => s.on.slice(0, -1).every(h => followed.has(h))).map(s => s.on.at(-1)));
     all('.follow [data-h]').forEach(b => {
       b.setAttribute('aria-pressed', followed.has(b.dataset.h));
@@ -240,6 +271,11 @@ export function mount(alg) {
   }
   if (alg.actions) {
     $('op').onchange = () => { fillArgs(); $('refused').textContent = ''; };
+    $('track').onpointermove = nameOp;
+    $('track').onpointerleave = $('track').onpointercancel = () => { light(null); $('opname').hidden = true; };
+    $('marks').onclick = e => manual(nameOp(e));
+    $('prevOp').onclick = prevOp;
+    $('nextOp').onclick = nextOp;
     $('act').onsubmit = e => { e.preventDefault(); act(); };
   }
 
@@ -272,6 +308,8 @@ export function mount(alg) {
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { pinned = null; tip(null); }
+    const arrow = { ArrowLeft: prevOp, ArrowRight: nextOp }[e.key];
+    if (alg.actions && e.shiftKey && arrow && (e.target.id === 'pos' || !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) { e.preventDefault(); arrow(); return; }
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === 'ArrowRight') manual(at + 1);
     else if (e.key === 'ArrowLeft') manual(at - 1);

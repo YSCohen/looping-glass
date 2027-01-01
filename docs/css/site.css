@@ -274,7 +274,14 @@ main > section { display: flex; flex-direction: column; min-height: 0; padding: 
 .controls button { display: grid; place-items: center; }
 .controls svg { width: 16px; height: 16px; fill: currentColor; }
 #play { background: var(--or); border-color: var(--or); color: #141414; min-width: 76px; }
-#pos { flex: 1 1 160px; accent-color: var(--or); height: 34px; margin: 0; }
+#track { flex: 1 1 160px; position: relative; display: flex; }
+#pos { flex: 1; accent-color: var(--or); height: 34px; margin: 0; }
+#marks { position: absolute; inset: auto 8px 0; height: 10px; cursor: pointer; } /* 8px = half the slider's thumb */
+#marks:empty { display: none; }
+@media (hover: none) { #marks { pointer-events: none; } } /* too small for a finger, which should drag the slider */
+#marks i { position: absolute; bottom: 0; width: 2px; height: 7px; margin-left: -1px; background: var(--mute); }
+#marks i.on { background: var(--or); width: 4px; margin-left: -2px; }
+#opname { position: absolute; bottom: 100%; z-index: 2; padding: 2px 8px; border-radius: 4px; background: var(--ink); color: var(--bg); font: 600 13px/1.5 var(--sans); white-space: nowrap; pointer-events: none; }
 #count { font: 13px var(--mono); color: var(--mute); min-width: 9ch; text-align: right; }
 
 /* Below the first screen */
@@ -319,7 +326,7 @@ p.about { max-width: 72ch; margin-bottom: 14px; }
   .controls button { padding: 0 10px; }
   .controls label { font-size: 0; margin: 0; }
   #play { min-width: 64px; }
-  #pos { order: 1; }
+  #track { order: 1; }
   #count { order: 2; }
   .below { grid-template-columns: minmax(0, 1fr); }
 }
