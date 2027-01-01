@@ -205,6 +205,15 @@ export function mount(alg) {
     render();
   }
 
+  function whyDisabled(h) {
+    // The methods to turn on, for the call that needs the fewest.
+    const [off] = steps.filter(s => s.on.at(-1) === h)
+      .map(s => [...new Set(s.on.slice(0, -1))].filter(x => !followed.has(x)))
+      .sort((a, b) => a.length - b.length);
+    if (!off) return 'Not called in this run';
+    return `Called inside ${off.join(' and ')}. Follow into ${off.length > 1 ? 'those' : 'that'} first.`;
+  }
+
   // Refilter the steps, staying at the same point of the run.
   function filter() {
     const here = shown[at] ?? 0;
@@ -218,6 +227,7 @@ export function mount(alg) {
     all('.follow [data-h]').forEach(b => {
       b.setAttribute('aria-pressed', followed.has(b.dataset.h));
       b.disabled = !reachable.has(b.dataset.h);
+      b.title = b.disabled ? whyDisabled(b.dataset.h) : '';
     });
     render();
   }
