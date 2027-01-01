@@ -8,6 +8,8 @@ export const bucketsView = () => host => {
   const c = canvas(host, 'The array a[] and the buckets');
   host.classList.add('v-buckets');
   return s => {
+    host.hidden = !s.buckets; // a version without lists
+    if (!s.buckets) return;
     const [W, H] = c.size(), n = s.a.length, { cw, x0 } = columns(W, n), h = Math.min(36, cw), ay = 24 + h / 2;
     const m = s.buckets.length, bw = Math.min(96, (W - 16) / m), bx = (W - bw * m) / 2, by = ay + h / 2 + 26, bh = H - by - 22;
     const ih = Math.min(30, bh / Math.max(5, s.most)), iw = Math.min(bw - 10, 64);
